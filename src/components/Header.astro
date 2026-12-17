@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import { ROUTES, useT, otherLang, type RouteKey } from '../i18n/ui';
+import { SITE, type Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  current?: RouteKey;
+  /** URL equivalente desta página na outra língua */
+  switchTo: string;
+}
+
+const { lang, current, switchTo } = Astro.props;
+const t = useT(lang);
+const other = otherLang(lang);
+
+const nav: { key: RouteKey; label: string }[] = [
+  { key: 'home', label: t('nav.home') },
+  { key: 'about', label: t('nav.about') },
+  { key: 'projects', label: t('nav.projects') },
+  { key: 'blog', label: t('nav.blog') },
+  { key: 'now', label: t('nav.now') },
+  { key: 'uses', label: t('nav.uses') },
+  { key: 'links', label: t('nav.links') },
+];
+---
+
+<header class="window site-header">
+  <div class="title-bar">
+    <p class="title-bar-text">
+      <a href={ROUTES.home[lang]} class="title-bar-link">
+        <Icon name="save" size={18} />
+        {SITE.handle}.exe
+      </a>
+    </p>
+    <div class="title-bar-controls" aria-hidden="true">
+      <span>_</span><span>□</span><span>×</span>
+    </div>
+  </div>
+  <div class="window-body">
+    <nav class="site-nav" aria-label={t('nav.main')}>
+      <ul>
+        {
+          nav.map(({ key, label }) => (
+            <li>
+              <a class="btn" href={ROUTES[key][lang]} aria-current={current === key ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <a class="btn" href={switchTo} hreflang={other} lang={other} aria-label={t('lang.switchLabel')}>
+        <Icon name="globe" />
+        {t('lang.switch')}
+      </a>
+      <label for="theme-select" class="theme-label">
+        <Icon name="monitor" />
+        <span class="sr-only">{t('theme.label')}</span>
+      </label>
+      <select id="theme-select" class="select" data-theme-select>
+        <option value="win98">{t('theme.win98')}</option>
+        <option value="noite">{t('theme.noite')}</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<script>
+  const select = document.querySelector<HTMLSelectElement>('[data-theme-select]');
+  if (select) {
+    select.value = document.documentElement.dataset.theme ?? 'win98';
+    select.addEventListener('change', () => {
+      document.documentElement.dataset.theme = select.value;
+      try {
+        localStorage.setItem('theme', select.value);
+      } catch {}
+    });
+  }
+</script>

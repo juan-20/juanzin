@@ -1,0 +1,32 @@
+---
+/**
+ * Ícone pixel-art do pixelarticons (MIT), inline para herdar currentColor.
+ * Lista de nomes: node_modules/pixelarticons/svg/
+ */
+const svgs = import.meta.glob<string>('../../node_modules/pixelarticons/svg/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+interface Props {
+  name: string;
+  size?: number;
+  /** Texto para leitores de tela; sem ele o ícone é decorativo */
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 16, label, class: className } = Astro.props;
+const raw = svgs[`../../node_modules/pixelarticons/svg/${name}.svg`];
+if (!raw) throw new Error(`Ícone pixelarticons não encontrado: ${name}`);
+
+const svg = raw.replace(
+  '<svg ',
+  `<svg width="${size}" height="${size}" class="icon${className ? ` ${className}` : ''}" ${
+    label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"'
+  } `,
+);
+---
+
+<Fragment set:html={svg} />

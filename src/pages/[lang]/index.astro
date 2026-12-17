@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Window from '../../components/Window.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import PostList from '../../components/PostList.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { ROUTES, useT } from '../../i18n/ui';
+import { getListing } from '../../lib/blog';
+import { LOCALES, SITE, personLd, type Lang } from '../../site.config';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const latest = (await getListing(lang)).slice(0, 5);
+const featured = (await getCollection('projects', ({ data }) => data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const site = Astro.site!;
+
+const jsonLd = [
+  personLd(site),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.handle,
+    url: new URL(ROUTES.home[lang], site).href,
+    inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
+    author: { '@id': new URL('/#person', site).href },
+  },
+];
+---
+
+<Base lang={lang} current="home" alternates={ROUTES.home} jsonLd={jsonLd}>
+  <ProfileCard lang={lang} headingLevel="h1" />
+
+  <Window title={t('home.latest')} icon="article" id="latest">
+    <PostList lang={lang} items={latest} />
+    <p class="more-link"><a href={ROUTES.blog[lang]}>{t('home.allPosts')}</a></p>
+  </Window>
+
+  <Window title={t('home.featured')} icon="folder" id="featured">
+    {
+      featured.length > 0 ? (
+        <ul class:list={['featured-grid', `featured-grid--${Math.min(featured.length, 3)}`]}>
+          {featured.slice(0, 3).map((project, i) => (
+            <ProjectCard lang={lang} project={project} lead={i === 0} />
+          ))}
+        </ul>
+      ) : (
+        <p>{t('projects.empty')}</p>
+      )
+    }
+    <p class="more-link"><a href={ROUTES.projects[lang]}>{t('home.allProjects')}</a></p>
+  </Window>
+</Base>

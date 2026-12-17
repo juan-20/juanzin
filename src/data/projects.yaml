@@ -1,0 +1,54 @@
+# Projetos do portfólio — curadoria manual.
+# PLACEHOLDER: lista provisória montada a partir dos repos públicos com descrição.
+# Troque pelos projetos escolhidos. Estrelas, linguagem e último push vêm do GitHub no build.
+#
+# Campos: id (único), repo (dono/nome), featured (aparece na home), order,
+#         title {pt,en}, description {pt,en}, tags, demo (opcional)
+
+- id: rpg-financial
+  repo: juan-20/rpg-financial
+  featured: true
+  order: 1
+  title: { pt: RPG Financial, en: RPG Financial }
+  description:
+    pt: Ajuda grupos de D&D a gerenciar o inventário compartilhado, adicionando e removendo itens e moedas.
+    en: Helps D&D parties manage their shared inventory, adding and removing items and coins.
+  tags: [typescript, nextjs]
+
+- id: life0
+  repo: juan-20/life0
+  featured: true
+  order: 2
+  title: { pt: life0, en: life0 }
+  description:
+    pt: Gerenciador de tarefas com calendário para colocar a vida em ordem.
+    en: A to-do manager with a calendar to get your life together.
+  tags: [typescript]
+
+- id: tinder-clone
+  repo: juan-20/Tinder-clone
+  featured: true
+  order: 3
+  title: { pt: Tinder clone, en: Tinder clone }
+  description:
+    pt: Clone do Tinder em React Native, com swipe, match, login e chat em tempo real.
+    en: Tinder clone in React Native with swipe, match, login and real-time chat.
+  tags: [react-native, javascript]
+
+- id: blog-prisma
+  repo: juan-20/Blog-prisma
+  order: 4
+  title: { pt: Blog com Prisma, en: Prisma blog }
+  description:
+    pt: Criador de blogs com Next 13, Prisma e Postgres.
+    en: A blog builder made with Next 13, Prisma and Postgres.
+  tags: [nextjs, prisma, postgres]
+
+- id: gorest
+  repo: juan-20/GoRest
+  order: 5
+  title: { pt: GoRest, en: GoRest }
+  description:
+    pt: API em Go conectada ao Supabase.
+    en: A Go API connected to Supabase.
+  tags: [go, supabase]

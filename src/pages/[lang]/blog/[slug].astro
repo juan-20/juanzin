@@ -1,0 +1,141 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Window from '../../../components/Window.astro';
+import Icon from '../../../components/Icon.astro';
+import { ROUTES, formatDate, otherLang, useT } from '../../../i18n/ui';
+import {
+  getAllPosts,
+  findTranslation,
+  postLang,
+  postSlug,
+  postUrl,
+  readingTime,
+  tagSlug,
+  type Post,
+} from '../../../lib/blog';
+import { SITE, HTML_LANG, type Lang } from '../../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { lang: postLang(post), slug: postSlug(post) },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props as { post: Post };
+const lang = postLang(post);
+const t = useT(lang);
+const site = Astro.site!;
+const { Content } = await render(post);
+const translation = await findTranslation(post);
+const url = postUrl(post);
+const other = otherLang(lang);
+
+const alternates: Partial<Record<Lang, string>> = { [lang]: url };
+if (translation) alternates[other] = postUrl(translation);
+
+const ogImage = `/og/${lang}/${postSlug(post)}.png`;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    datePublished: pubDate.toISOString(),
+    dateModified: (updatedDate ?? pubDate).toISOString(),
+    inLanguage: HTML_LANG[lang],
+    url: new URL(url, site).href,
+    mainEntityOfPage: new URL(url, site).href,
+    image: new URL(ogImage, site).href,
+    keywords: tags.join(', '),
+    author: { '@type': 'Person', name: SITE.name, url: new URL(ROUTES.about[lang], site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.handle, item: new URL(ROUTES.home[lang], site).href },
+      { '@type': 'ListItem', position: 2, name: t('blog.title'), item: new URL(ROUTES.blog[lang], site).href },
+      { '@type': 'ListItem', position: 3, name: title, item: new URL(url, site).href },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={alternates}
+  current="blog"
+  ogImage={ogImage}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  jsonLd={jsonLd}
+>
+  <Window title={`${postSlug(post)}.txt`} icon="file" as="p" id="post">
+    <article class="prose">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={ROUTES.home[lang]}>{SITE.handle}</a></li>
+          <li><a href={ROUTES.blog[lang]}>{t('blog.title')}</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+
+      <header class="post-header">
+        <h1>{title}</h1>
+        <p class="post-item__meta">
+          <span>
+            {t('blog.published')}{' '}
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time>
+          </span>
+          {
+            updatedDate && (
+              <span>
+                · {t('blog.updated')} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time>
+              </span>
+            )
+          }
+          <span>· {readingTime(post.body)} {t('blog.minRead')}</span>
+        </p>
+        {
+          tags.length > 0 && (
+            <ul class="tags" aria-label={t('blog.tags')}>
+              {tags.map((tag) => (
+                <li>
+                  <a href={`/${lang}/blog/tags/${tagSlug(tag)}/`}>{tag}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+
+      {
+        translation && (
+          <p class="notice" lang={other}>
+            <Icon name="globe" />
+            <a href={postUrl(translation)} hreflang={other}>
+              {t('blog.otherLang')} →
+            </a>
+          </p>
+        )
+      }
+
+      <Content />
+
+      <hr />
+      <p><a href={ROUTES.blog[lang]}>{t('blog.back')}</a></p>
+    </article>
+  </Window>
+
+  <Window title={t('blog.comments')} icon="message" id="comments">
+    <p class="placeholder-note">{t('blog.commentsSoon')}</p>
+  </Window>
+</Base>

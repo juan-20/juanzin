@@ -1,0 +1,44 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import Window from '../../../../components/Window.astro';
+import PostList from '../../../../components/PostList.astro';
+import { otherLang, useT } from '../../../../i18n/ui';
+import { getListing, tagSlug, type ListedPost } from '../../../../lib/blog';
+import { LOCALES, type Lang } from '../../../../site.config';
+
+export async function getStaticPaths() {
+  const byLang = Object.fromEntries(
+    await Promise.all(LOCALES.map(async (lang) => [lang, await getListing(lang)] as const)),
+  ) as Record<Lang, ListedPost[]>;
+
+  const tagsIn = (lang: Lang) =>
+    new Map(byLang[lang].flatMap(({ post }) => post.data.tags.map((tag) => [tagSlug(tag), tag] as const)));
+
+  return LOCALES.flatMap((lang) => {
+    const otherTags = tagsIn(otherLang(lang));
+    return [...tagsIn(lang).entries()].map(([slug, tag]) => ({
+      params: { lang, tag: slug },
+      props: {
+        tag,
+        items: byLang[lang].filter(({ post }) => post.data.tags.some((t) => tagSlug(t) === slug)),
+        existsInOther: otherTags.has(slug),
+      },
+    }));
+  });
+}
+
+const { tag, items, existsInOther } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const slug = Astro.params.tag;
+const alternates: Partial<Record<Lang, string>> = { [lang]: `/${lang}/blog/tags/${slug}/` };
+if (existsInOther) alternates[otherLang(lang)] = `/${otherLang(lang)}/blog/tags/${slug}/`;
+const title = `${t('blog.taggedWith')} #${tag}`;
+---
+
+<Base lang={lang} title={title} alternates={alternates} current="blog">
+  <Window title={`#${tag}`} icon="label" as="p" id="tag">
+    <h1>{title}</h1>
+    <PostList lang={lang} items={items} headingLevel="h2" />
+  </Window>
+</Base>

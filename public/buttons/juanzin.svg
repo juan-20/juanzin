@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31" shape-rendering="crispEdges">
+  <rect width="88" height="31" fill="#c0c0c0"/>
+  <rect x="0" y="0" width="88" height="1" fill="#ffffff"/>
+  <rect x="0" y="0" width="1" height="31" fill="#ffffff"/>
+  <rect x="0" y="30" width="88" height="1" fill="#0a0a0a"/>
+  <rect x="87" y="0" width="1" height="31" fill="#0a0a0a"/>
+  <rect x="2" y="2" width="84" height="27" fill="#000080"/>
+  <rect x="2" y="2" width="27" height="27" fill="#008080"/>
+  <!-- disquete -->
+  <rect x="7" y="7" width="17" height="17" fill="#c0c0c0"/>
+  <rect x="10" y="7" width="11" height="6" fill="#ffffff"/>
+  <rect x="17" y="8" width="2" height="4" fill="#000080"/>
+  <rect x="9" y="16" width="13" height="8" fill="#000080"/>
+  <text x="57" y="15" fill="#ffffff" font-family="'Courier New', monospace" font-size="11" font-weight="700" text-anchor="middle">juanzin</text>
+  <text x="57" y="25" fill="#ffff66" font-family="'Courier New', monospace" font-size="8" text-anchor="middle">★ blog ★</text>
+</svg>

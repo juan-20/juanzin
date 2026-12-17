@@ -1,0 +1,9 @@
+# Botões 88x31 da página /links e do rodapé.
+# Coloque as imagens em public/buttons/ (88x31 px, GIF/PNG/SVG).
+# kind: amigo | site | webring
+
+- id: juanzin
+  name: juanzin
+  url: https://juanzin.pages.dev
+  image: /buttons/juanzin.svg
+  kind: site

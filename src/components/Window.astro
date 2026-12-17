@@ -1,0 +1,35 @@
+---
+/**
+ * Janela estilo Windows 98. O título vira um heading (h2 por padrão) para
+ * manter a hierarquia semântica; os botões _ □ × são só decorativos.
+ * `icon` é um nome do pixelarticons.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  icon?: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  id?: string;
+  bodyClass?: string;
+}
+
+const { title, icon, as: Tag = 'h2', class: className, id, bodyClass } = Astro.props;
+const titleId = id ? `${id}-title` : undefined;
+---
+
+<section class:list={['window', className]} id={id} aria-labelledby={titleId}>
+  <div class="title-bar">
+    <Tag class="title-bar-text" id={titleId}>
+      {icon && <Icon name={icon} size={18} />}
+      {title}
+    </Tag>
+    <div class="title-bar-controls" aria-hidden="true">
+      <span>_</span><span>□</span><span>×</span>
+    </div>
+  </div>
+  <div class:list={['window-body', bodyClass]}>
+    <slot />
+  </div>
+</section>

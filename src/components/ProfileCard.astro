@@ -1,0 +1,57 @@
+---
+import Window from './Window.astro';
+import Icon from './Icon.astro';
+import { useT } from '../i18n/ui';
+import { SITE, type Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  /** Na home o nome é o h1 da página */
+  headingLevel?: 'h1' | 'h2';
+}
+
+const { lang, headingLevel: H = 'h1' } = Astro.props;
+const t = useT(lang);
+---
+
+<Window title={lang === 'pt' ? 'perfil.txt' : 'profile.txt'} icon="user" as="p" id="profile">
+  <div class="profile">
+    <img
+      class="profile__avatar"
+      src={SITE.avatar}
+      alt=""
+      width="112"
+      height="112"
+      fetchpriority="high"
+    />
+    <div class="profile__text">
+      <H class="profile__name">
+        {SITE.name}
+        <span class="profile__handle">~{SITE.handle}</span>
+      </H>
+      <p class="profile__tagline">{t('site.tagline')}</p>
+      <ul class="profile__links">
+        <li>
+          <a class="btn" href={SITE.links.github} rel="me"><Icon name="github" />{t('profile.github')}</a>
+        </li>
+        <li>
+          <a class="btn" href={SITE.links.linkedin} rel="me"><Icon name="linkedin" />{t('profile.linkedin')}</a>
+        </li>
+        {
+          SITE.links.email && (
+            <li>
+              <a class="btn" href={`mailto:${SITE.links.email}`}><Icon name="mail" />{t('profile.email')}</a>
+            </li>
+          )
+        }
+        {
+          SITE.cvAvailable && (
+            <li>
+              <a class="btn" href={`/cv-juan-andrade-${lang}.pdf`} download><Icon name="file" />{t('profile.cv')}</a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+</Window>

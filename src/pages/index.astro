@@ -1,0 +1,29 @@
+---
+// Raiz: manda para /en/ se o navegador estiver em inglês, senão /pt/.
+// Sem JS, o meta refresh leva para /pt/ (idioma padrão).
+const site = Astro.site!;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>juanzin :: Juan Andrade</title>
+    <link rel="canonical" href={new URL('/pt/', site).href} />
+    <meta name="robots" content="noindex, follow" />
+    <script is:inline>
+      (function () {
+        var langs = navigator.languages || [navigator.language || ''];
+        var en = langs.some(function (l) { return /^en\b/i.test(l); }) &&
+          !langs.some(function (l) { return /^pt\b/i.test(l); });
+        location.replace(en ? '/en/' : '/pt/');
+      })();
+    </script>
+    <meta http-equiv="refresh" content="2; url=/pt/" />
+  </head>
+  <body style="font-family: Verdana, sans-serif; background: #008080; color: #fff; padding: 2rem;">
+    <p>Carregando… / Loading…</p>
+    <p><a href="/pt/" style="color: #fff;">Português</a> · <a href="/en/" style="color: #fff;">English</a></p>
+  </body>
+</html>

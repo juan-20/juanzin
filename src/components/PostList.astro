@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+import { formatDate, useT } from '../i18n/ui';
+import { tagSlug, type ListedPost } from '../lib/blog';
+import type { Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  items: ListedPost[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { lang, items, headingLevel: H = 'h3' } = Astro.props;
+const t = useT(lang);
+const NEW_DAYS = 14;
+const isNew = (d: Date) => Date.now() - d.valueOf() < NEW_DAYS * 86_400_000;
+---
+
+{
+  items.length === 0 ? (
+    <p>{t('blog.empty')}</p>
+  ) : (
+    <ul class="post-list">
+      {items.map(({ post, url, foreign, lang: postLang }) => (
+        <li class="post-item">
+          <div class="post-item__meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+            {isNew(post.data.pubDate) && <span class="new-badge">NEW!</span>}
+            {foreign && (
+              <span class="badge">
+                <Icon name="globe" size={12} />
+                {t('blog.onlyIn')}
+              </span>
+            )}
+            {post.data.draft && <span class="badge">draft</span>}
+          </div>
+          <H class="post-item__title">
+            <a href={url} hreflang={postLang} lang={foreign ? postLang : undefined}>
+              {post.data.title}
+            </a>
+          </H>
+          <p class="post-item__desc" lang={foreign ? postLang : undefined}>
+            {post.data.description}
+          </p>
+          {post.data.tags.length > 0 && (
+            <ul class="tags" aria-label={t('blog.tags')}>
+              {post.data.tags.map((tag) => (
+                <li>
+                  <a href={`/${lang}/blog/tags/${tagSlug(tag)}/`}>{tag}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

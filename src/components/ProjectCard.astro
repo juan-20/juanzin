@@ -1,0 +1,61 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Window from './Window.astro';
+import Icon from './Icon.astro';
+import { formatDate, useT } from '../i18n/ui';
+import { getRepoMeta } from '../lib/github';
+import type { Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>;
+  /** Card grande do destaque da home, com imagem */
+  lead?: boolean;
+}
+
+const { lang, project, lead = false } = Astro.props;
+const t = useT(lang);
+const { data } = project;
+const meta = await getRepoMeta(data.repo);
+const repoUrl = meta?.url ?? `https://github.com/${data.repo}`;
+
+// Screenshot próprio (public/projects/…) tem prioridade. Sem ele, o card grande
+// usa o cartão social que o GitHub gera para o repositório.
+const image = data.image ?? (lead ? `https://opengraph.githubassets.com/juanzin/${data.repo}` : undefined);
+---
+
+<li class:list={['project-card', { 'project-card--lead': lead }]}>
+  <Window title={`${data.repo.split('/')[1]}.exe`} icon="folder" as="p">
+    {
+      image && (
+        <img
+          class="project-card__image"
+          src={image}
+          alt={lang === 'pt' ? `Prévia do projeto ${data.title[lang]}` : `${data.title[lang]} project preview`}
+          width="1200"
+          height="600"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+    <h3>{data.title[lang]}</h3>
+    <p>{data.description[lang]}</p>
+    <div class="project-card__meta">
+      {meta?.language && <span><Icon name="code" />{meta.language}</span>}
+      {meta && <span><Icon name="star" label="stars" />{meta.stars}</span>}
+      {
+        meta?.pushedAt && (
+          <span>
+            <Icon name="clock" />
+            {formatDate(meta.pushedAt, lang, { day: undefined })}
+          </span>
+        )
+      }
+    </div>
+    <div class="project-card__links">
+      <a class="btn" href={repoUrl}><Icon name="github" />{t('projects.code')}</a>
+      {data.demo && <a class="btn" href={data.demo}><Icon name="external-link" />{t('projects.demo')}</a>}
+    </div>
+  </Window>
+</li>

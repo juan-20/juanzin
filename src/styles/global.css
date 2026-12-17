@@ -1,0 +1,773 @@
+/* ==========================================================================
+   juanzin — estilos globais
+   Estrutura omg.lol, roupa Neocities/Win98. Temas: win98 (claro) e noite (escuro).
+   ========================================================================== */
+
+/* ---------- Temas ---------- */
+:root,
+[data-theme='win98'] {
+  color-scheme: light;
+  --desk: #008080;
+  --desk-pattern: repeating-conic-gradient(#0a8585 0 25%, #007676 0 50%) 0 0 / 4px 4px;
+  --face: #c0c0c0;
+  --hilite: #ffffff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark: #0a0a0a;
+  --title-from: #000080;
+  --title-to: #1084d0;
+  --title-text: #ffffff;
+  --paper: #ffffff;
+  --text: #111111;
+  --muted: #4a4a4a;
+  --link: #0000cc;
+  --visited: #551a8b;
+  --accent: #000080;
+  --mark: #ffff66;
+  --badge-bg: #ffffe1;
+  --badge-text: #111111;
+  --code-bg: #1e2228;
+  --new: #d10000;
+}
+
+/* Noite: o mesmo desktop teal do Win98 apagado à meia-noite, com âmbar de
+   monitor CRT como único acento. Mantém a marca teal nos dois temas. */
+[data-theme='noite'] {
+  color-scheme: dark;
+  --desk: #0b181b;
+  --desk-pattern: repeating-conic-gradient(#0f2125 0 25%, #0a1619 0 50%) 0 0 / 4px 4px;
+  --face: #2a2e33;
+  --hilite: #5d656d;
+  --light: #444b53;
+  --shadow: #15181b;
+  --dark: #060708;
+  --title-from: #0a4a50;
+  --title-to: #137f85;
+  --title-text: #f1efe8;
+  --paper: #15181b;
+  --text: #e7e5de;
+  --muted: #a9a69c;
+  --link: #ffb547;
+  --visited: #d89a5c;
+  --accent: #ffb547;
+  --mark: #4a3612;
+  --badge-bg: #23272c;
+  --badge-text: #e7e5de;
+  --code-bg: #0e1012;
+  --new: #ffb547;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--desk-pattern), var(--desk);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Verdana, Tahoma, 'Segoe UI', 'DejaVu Sans', sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.pixel,
+h1,
+h2,
+h3 {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+h1 { font-size: 2.6rem; margin: 0 0 0.5rem; }
+h2 { font-size: 2rem; margin: 2rem 0 0.75rem; }
+h3 { font-size: 1.6rem; margin: 1.5rem 0 0.5rem; }
+
+a { color: var(--link); text-underline-offset: 2px; }
+a:visited { color: var(--visited); }
+a:hover { background: var(--mark); }
+
+img { max-width: 100%; height: auto; }
+
+:focus-visible {
+  outline: 2px dotted var(--text);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ícones pixelarticons (grade 24px): bordas nítidas, alinhados ao texto */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+  shape-rendering: crispEdges;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  color: var(--text);
+}
+.skip-link:focus { top: 1rem; }
+
+/* ---------- Janela Win98 ---------- */
+.window {
+  background: var(--face);
+  padding: 3px;
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--light),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--hilite);
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 2px 3px 2px 6px;
+  background: linear-gradient(90deg, var(--title-from), var(--title-to));
+  color: var(--title-text);
+}
+
+.title-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title-bar-controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.title-bar-controls span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 16px;
+  background: var(--face);
+  color: var(--text);
+  font: 700 10px/1 'Courier New', monospace;
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--hilite),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
+}
+
+.window-body {
+  margin: 6px;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite),
+    inset 2px 2px var(--dark),
+    inset -2px -2px var(--light);
+}
+
+.window-body > :first-child { margin-top: 0; }
+.window-body > :last-child { margin-bottom: 0; }
+
+/* ---------- Botões ---------- */
+.btn,
+.select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  background: var(--face);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--hilite),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
+}
+
+.btn:visited { color: var(--text); }
+.btn:hover { background: var(--face); filter: brightness(1.05); }
+
+/* Como no Win98: ao pressionar, o rótulo desce 1px para a direita */
+.btn:active {
+  padding: calc(0.25rem + 1px) calc(0.75rem - 1px) calc(0.25rem - 1px) calc(0.75rem + 1px);
+}
+
+.btn:active,
+.btn[aria-current='page'] {
+  box-shadow:
+    inset -1px -1px var(--hilite),
+    inset 1px 1px var(--dark),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--shadow);
+}
+.btn[aria-current='page'] { font-weight: 700; }
+
+/* ---------- Layout ---------- */
+.desktop {
+  width: min(1120px, 100% - 1.5rem);
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.layout--single { grid-template-columns: minmax(0, 1fr); }
+
+.stack { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Cabeçalho ---------- */
+.site-header .window-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--face);
+  box-shadow: none;
+  margin: 2px;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.theme-label { display: inline-flex; align-items: center; color: var(--text); }
+
+.title-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: inherit;
+  text-decoration: none;
+}
+.title-bar-link:visited { color: inherit; }
+.title-bar-link:hover { background: none; text-decoration: underline; }
+
+.select {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%),
+    linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 55%, calc(100% - 7px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ---------- Card de perfil ---------- */
+.profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.profile__avatar {
+  width: 112px;
+  height: 112px;
+  image-rendering: pixelated;
+  background: var(--face);
+  padding: 4px;
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite),
+    inset 2px 2px var(--dark),
+    inset -2px -2px var(--light);
+}
+
+.profile__text { min-width: 0; }
+.profile__name { margin: 0; font-size: 3rem; }
+.profile__handle { color: var(--accent); margin-left: 0.4ch; white-space: nowrap; }
+.profile__tagline { margin: 0.25rem 0 0.75rem; color: var(--muted); }
+
+.profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 520px) {
+  .profile { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+  .profile__name { font-size: 2.3rem; }
+  h1 { font-size: 2.2rem; }
+  .post-header h1 { font-size: 2.3rem; }
+  .window-body { padding: 0.85rem; }
+  .profile__links { justify-content: center; }
+}
+
+/* ---------- Listas de posts ---------- */
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.post-item { display: grid; gap: 0.2rem; }
+
+.post-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.post-item__title {
+  margin: 0;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.post-item__desc { margin: 0; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--shadow);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.new-badge {
+  color: var(--new);
+  font: 700 0.75rem/1 Verdana, sans-serif;
+  animation: blink 1.2s steps(2, start) infinite;
+}
+
+@keyframes blink { to { visibility: hidden; } }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.tags a { text-decoration: none; }
+.tags a::before { content: '#'; }
+
+.more-link { margin: 1rem 0 0; text-align: right; font-size: 0.9rem; }
+
+/* ---------- Projetos: destaque da home ----------
+   Projeto principal na largura toda (imagem ao lado do texto) e os outros
+   lado a lado embaixo. Com 2 projetos, os dois ocupam a largura toda. */
+.featured-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card--lead,
+.featured-grid--2 .project-card { grid-column: 1 / -1; }
+
+/* Imagem ao lado do texto só quando a coluna principal é larga */
+.featured-grid { container-type: inline-size; }
+
+@container (min-width: 700px) {
+  .featured-grid .project-card--lead .window-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    row-gap: 0.5rem;
+    align-content: start;
+  }
+
+  .project-card--lead .project-card__image { grid-column: 1; grid-row: 1 / span 5; align-self: start; }
+  .project-card--lead .window-body > :not(.project-card__image) { grid-column: 2; }
+}
+
+.project-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  background: var(--face);
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite);
+  border: 1px solid var(--shadow);
+}
+
+@media (max-width: 640px) {
+  .featured-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Projetos: Explorer, modo "Detalhes" ---------- */
+.explorer {
+  background: var(--face);
+  padding: 4px;
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite);
+}
+
+.explorer__address {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+}
+
+.explorer__address-field {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  overflow: hidden;
+  background: var(--paper);
+  font-family: 'Courier New', monospace;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite),
+    inset 2px 2px var(--dark);
+}
+
+.explorer__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  font-size: 0.875rem;
+}
+
+.explorer__table thead th {
+  padding: 0.2rem 0.5rem;
+  background: var(--face);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--hilite);
+}
+
+.explorer__table tbody th,
+.explorer__table td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.explorer__table tbody th { font-weight: 700; white-space: nowrap; }
+.explorer__table td:last-child { white-space: nowrap; }
+.explorer__table tbody tr:hover { background: var(--mark); }
+.explorer__table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.explorer__demo { display: flex; margin-top: 0.2rem; font-weight: 400; font-size: 0.8rem; }
+.explorer__empty { margin: 0; padding: 1rem; background: var(--paper); }
+
+.explorer__status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 4px 0 0;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.8rem;
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite);
+}
+
+/* No celular a tabela vira uma ficha por projeto */
+@media (max-width: 640px) {
+  .explorer__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .explorer__table,
+  .explorer__table tbody,
+  .explorer__table tr,
+  .explorer__table th,
+  .explorer__table td { display: block; }
+  .explorer__table tbody tr { padding: 0.6rem 0.5rem; }
+  .explorer__table tbody tr + tr { border-top: 1px dashed var(--shadow); }
+  .explorer__table tbody th,
+  .explorer__table td { padding: 0.1rem 0; white-space: normal; }
+  .explorer__table td[data-label]:not(:nth-of-type(1))::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+  .explorer__table .num { text-align: left; }
+}
+
+.project-card .window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.project-card .window-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.project-card h3 {
+  margin: 0;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.project-card p { margin: 0; font-size: 0.925rem; }
+
+.project-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.project-card__meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.project-card--lead h3 { font-size: 1.25rem; }
+
+.project-card__links { display: flex; gap: 0.4rem; margin-top: auto; padding-top: 0.25rem; }
+
+/* ---------- Sidebar / widgets ---------- */
+.widget .window-body { padding: 0.75rem 0.9rem; font-size: 0.875rem; }
+.widget ul { margin: 0; padding-left: 1.1rem; }
+.widget details summary { cursor: pointer; }
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odometer {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: #000;
+  font: 1.6rem/1 'VT323', monospace;
+}
+
+.odometer span {
+  display: inline-block;
+  width: 1ch;
+  padding: 0 3px;
+  background: linear-gradient(#222 0 50%, #111 50%);
+  color: #3cff3c;
+  text-align: center;
+}
+
+.placeholder-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.8rem; font-style: italic; }
+
+/* ---------- Rodapé ---------- */
+.site-footer .window-body {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.marquee {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+.marquee span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 22s linear infinite;
+}
+
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+.buttons-88 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buttons-88 img { display: block; width: 88px; height: 31px; image-rendering: pixelated; }
+.buttons-88 a:hover { background: none; outline: 1px dotted var(--text); }
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Prosa (Markdown) ---------- */
+.prose { max-width: 70ch; overflow-wrap: break-word; }
+.prose p, .prose ul, .prose ol { margin: 0 0 1rem; }
+.prose li + li { margin-top: 0.3rem; }
+.prose h2 { border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+
+.prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  background: var(--badge-bg);
+  border-left: 4px solid var(--accent);
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--badge-bg);
+  border: 1px solid var(--shadow);
+  font-size: 0.9em;
+}
+
+.prose pre {
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite),
+    inset 2px 2px var(--dark),
+    inset -2px -2px var(--light);
+}
+
+.prose hr { border: 0; border-top: 1px dashed var(--shadow); margin: 2rem 0; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.prose th, .prose td { border: 1px solid var(--shadow); padding: 0.35rem 0.6rem; text-align: left; }
+
+.post-header { margin-bottom: 1.5rem; }
+.post-header h1 { font-size: 2.8rem; }
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--badge-bg);
+  border: 1px dashed var(--shadow);
+  font-size: 0.875rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.breadcrumbs li + li::before { content: '›'; margin-right: 0.35rem; color: var(--muted); }
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee span { padding-left: 0; }
+}

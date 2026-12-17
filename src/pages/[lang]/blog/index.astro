@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Window from '../../../components/Window.astro';
+import PostList from '../../../components/PostList.astro';
+import { ROUTES, useT } from '../../../i18n/ui';
+import { getListing } from '../../../lib/blog';
+import { LOCALES, type Lang } from '../../../site.config';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const listing = await getListing(lang);
+---
+
+<Base lang={lang} title={t('blog.title')} description={t('blog.intro')} alternates={ROUTES.blog} current="blog">
+  <Window title={t('blog.title')} icon="article" as="h1" id="blog">
+    <p>{t('blog.intro')}</p>
+    <PostList lang={lang} items={listing} headingLevel="h2" />
+  </Window>
+</Base>

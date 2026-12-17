@@ -1,0 +1,125 @@
+---
+import '@fontsource/vt323/latin.css';
+import '@fontsource/vt323/latin-ext.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { ROUTES, useT, otherLang, type RouteKey } from '../i18n/ui';
+import { SITE, HTML_LANG, OG_LOCALE, type Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  /** Título da página; a home usa só o padrão */
+  title?: string;
+  description?: string;
+  /** URLs desta página em cada língua (para hreflang e seletor de idioma) */
+  alternates?: Partial<Record<Lang, string>>;
+  current?: RouteKey;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  sidebar?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  alternates = {},
+  current,
+  ogImage = `/og/${lang}.png`,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+  sidebar = true,
+  noindex = false,
+} = Astro.props;
+
+const t = useT(lang);
+const site = Astro.site!;
+// Separador "::" dos títulos de blog dos anos 2000 (e nada de travessão).
+const fullTitle = title ? `${title} :: ${SITE.handle}` : `${SITE.handle} :: ${SITE.name}`;
+const desc = description ?? t('site.description');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogUrl = new URL(ogImage, site).href;
+const other = otherLang(lang);
+const switchTo = alternates[other] ?? ROUTES.home[other];
+const ldItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]} data-theme="win98">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    {
+      Object.entries(alternates).map(([l, href]) => (
+        <link rel="alternate" hreflang={HTML_LANG[l as Lang]} href={new URL(href!, site).href} />
+      ))
+    }
+    {alternates.pt && <link rel="alternate" hreflang="x-default" href={new URL(alternates.pt, site).href} />}
+
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.handle} (PT)`} href={new URL('/pt/rss.xml', site).href} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.handle} (EN)`} href={new URL('/en/rss.xml', site).href} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="me" href={SITE.links.github} />
+    <link rel="me" href={SITE.links.linkedin} />
+    <meta name="author" content={SITE.name} />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.handle} />
+    <meta property="og:title" content={title ?? fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {alternates[other] && <meta property="og:locale:alternate" content={OG_LOCALE[other]} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#008080" />
+
+    {ldItems.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+
+    <script is:inline>
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'win98' && theme !== 'noite') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'noite' : 'win98';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#conteudo">{t('nav.skip')}</a>
+    <div class="desktop">
+      <Header lang={lang} current={current} switchTo={switchTo} />
+      <div class:list={['layout', { 'layout--single': !sidebar }]}>
+        <main id="conteudo" class="stack" tabindex="-1">
+          <slot />
+        </main>
+        {sidebar && <Sidebar lang={lang} />}
+      </div>
+      <Footer lang={lang} />
+    </div>
+  </body>
+</html>

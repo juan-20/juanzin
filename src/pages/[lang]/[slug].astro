@@ -1,0 +1,206 @@
+---
+/**
+ * Páginas fixas com slug traduzido: sobre/about, projetos/projects, now, uses, links.
+ * Páginas de texto vêm de src/content/pages/<pagina>/<lang>.md.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Window from '../../components/Window.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getRepoMeta } from '../../lib/github';
+import { ROUTES, formatDate, useT, type RouteKey } from '../../i18n/ui';
+import { LOCALES, SITE, personLd, type Lang } from '../../site.config';
+
+type View = 'markdown' | 'projects' | 'links';
+interface PageDef {
+  key: RouteKey;
+  view: View;
+  entry?: string;
+  icon: string;
+}
+
+// getStaticPaths roda isolado do resto do frontmatter: tudo que ele usa fica aqui dentro.
+export function getStaticPaths() {
+  const pages: PageDef[] = [
+    { key: 'about', view: 'markdown', entry: 'sobre', icon: 'info-box' },
+    { key: 'projects', view: 'projects', icon: 'folder' },
+    { key: 'now', view: 'markdown', entry: 'now', icon: 'map-pin' },
+    { key: 'uses', view: 'markdown', entry: 'uses', icon: 'tool-case' },
+    { key: 'links', view: 'links', icon: 'link' },
+  ];
+  return LOCALES.flatMap((lang) =>
+    pages.map((page) => ({
+      params: { lang, slug: ROUTES[page.key][lang].split('/').filter(Boolean)[1] },
+      props: { page },
+    })),
+  );
+}
+
+const { page } = Astro.props as { page: PageDef };
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const site = Astro.site!;
+
+let title = '';
+let description = '';
+let updatedDate: Date | undefined;
+let Content: any = null;
+
+if (page.view === 'markdown') {
+  const entry = await getEntry('pages', `${page.entry}/${lang}`);
+  if (!entry) throw new Error(`Falta src/content/pages/${page.entry}/${lang}.md`);
+  title = entry.data.title;
+  description = entry.data.description;
+  updatedDate = entry.data.updatedDate;
+  ({ Content } = await render(entry));
+} else if (page.view === 'projects') {
+  title = t('projects.title');
+  description = t('projects.intro');
+} else {
+  title = t('nav.links');
+  description =
+    lang === 'pt'
+      ? 'Botões 88x31, sites que eu gosto e webrings. Pegue meu botão e me linke!'
+      : '88x31 buttons, sites I like and webrings. Grab my button and link me!';
+}
+
+const projects =
+  page.view === 'projects'
+    ? (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order)
+    : [];
+const rows = await Promise.all(
+  projects.map(async (project) => ({ project, meta: await getRepoMeta(project.data.repo) })),
+);
+const folderPath = `C:\\${SITE.handle}\\${title}\\`;
+const buttons = page.view === 'links' ? await getCollection('links') : [];
+const ownButton = buttons.find((b) => b.id === SITE.handle);
+const otherButtons = buttons.filter((b) => b.id !== SITE.handle);
+const buttonCode = ownButton
+  ? `<a href="${new URL('/', site).href}"><img src="${new URL(ownButton.data.image, site).href}" width="88" height="31" alt="${SITE.handle}"></a>`
+  : '';
+
+const jsonLd = page.key === 'about' ? personLd(site) : undefined;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={ROUTES[page.key]}
+  current={page.key}
+  jsonLd={jsonLd}
+>
+  {page.key === 'about' && <ProfileCard lang={lang} headingLevel="h2" />}
+
+  <Window title={title} icon={page.icon} as="h1" id="page">
+    {page.view === 'markdown' && Content && (
+      <div class="prose">
+        <Content />
+        {updatedDate && (
+          <p class="placeholder-note">
+            {lang === 'pt' ? 'Atualizado em' : 'Updated on'}{' '}
+            <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time>
+          </p>
+        )}
+      </div>
+    )}
+
+    {page.view === 'projects' && (
+      <>
+        <p>{t('projects.intro')}</p>
+        <div class="explorer">
+          <p class="explorer__address">
+            <span class="explorer__address-label">{lang === 'pt' ? 'Endereço' : 'Address'}</span>
+            <span class="explorer__address-field"><Icon name="folder" />{folderPath}</span>
+          </p>
+          {rows.length > 0 ? (
+            <table class="explorer__table">
+              <caption class="sr-only">{title}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{lang === 'pt' ? 'Nome' : 'Name'}</th>
+                  <th scope="col">{lang === 'pt' ? 'Descrição' : 'Description'}</th>
+                  <th scope="col">{lang === 'pt' ? 'Tipo' : 'Type'}</th>
+                  <th scope="col" class="num">★</th>
+                  <th scope="col">{lang === 'pt' ? 'Modificado' : 'Modified'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ project, meta }) => (
+                  <tr>
+                    <th scope="row" data-label={lang === 'pt' ? 'Nome' : 'Name'}>
+                      <a href={meta?.url ?? `https://github.com/${project.data.repo}`} class="icon-link">
+                        <Icon name="folder" />
+                        {project.data.title[lang]}
+                      </a>
+                      {project.data.demo && (
+                        <a href={project.data.demo} class="explorer__demo icon-link">
+                          <Icon name="external-link" size={12} />
+                          {t('projects.demo')}
+                        </a>
+                      )}
+                    </th>
+                    <td data-label={lang === 'pt' ? 'Descrição' : 'Description'}>{project.data.description[lang]}</td>
+                    <td data-label={lang === 'pt' ? 'Tipo' : 'Type'}>{meta?.language ?? '-'}</td>
+                    <td data-label="★" class="num">{meta?.stars ?? '-'}</td>
+                    <td data-label={lang === 'pt' ? 'Modificado' : 'Modified'}>
+                      {meta?.pushedAt ? (
+                        <time datetime={meta.pushedAt.toISOString()}>
+                          {formatDate(meta.pushedAt, lang, { day: undefined })}
+                        </time>
+                      ) : (
+                        '-'
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p class="explorer__empty">{t('projects.empty')}</p>
+          )}
+          <p class="explorer__status">
+            <span>
+              {rows.length} {lang === 'pt' ? 'objeto(s)' : 'object(s)'}
+            </span>
+            <a href={SITE.links.github} class="icon-link">
+              <Icon name="github" />
+              github.com/{SITE.githubUser}
+            </a>
+          </p>
+        </div>
+      </>
+    )}
+
+    {page.view === 'links' && (
+      <div class="prose">
+        <p>{description}</p>
+        {ownButton && (
+          <>
+            <h2>{lang === 'pt' ? 'meu botão' : 'my button'}</h2>
+            <p>
+              <img src={ownButton.data.image} alt={SITE.handle} width="88" height="31" style="image-rendering: pixelated;" />
+            </p>
+            <label for="button-code">{lang === 'pt' ? 'Cole no seu site:' : 'Paste it on your site:'}</label>
+            <textarea id="button-code" readonly rows="3" style="display:block;width:100%;font-family:monospace;font-size:0.8rem;margin-top:0.35rem;">{buttonCode}</textarea>
+          </>
+        )}
+        <h2>{lang === 'pt' ? 'amigos & sites legais' : 'friends & cool sites'}</h2>
+        {otherButtons.length > 0 ? (
+          <ul class="buttons-88" style="justify-content: flex-start;">
+            {otherButtons.map(({ data }) => (
+              <li>
+                <a href={data.url} title={data.name}>
+                  <img src={data.image} alt={data.name} width="88" height="31" loading="lazy" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="placeholder-note">{lang === 'pt' ? 'Em construção' : 'Under construction'}</p>
+        )}
+      </div>
+    )}
+  </Window>
+</Base>

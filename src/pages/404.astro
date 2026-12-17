@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Window from '../components/Window.astro';
+---
+
+<Base lang="pt" title="404" description="Página não encontrada / Page not found" sidebar={false} noindex>
+  <Window title="Internet Explorer" icon="warning-diamond" as="p" id="notfound">
+    <div class="prose">
+      <h1>Esta página não pode ser exibida</h1>
+      <p>A página que você procura pode ter sido removida, mudado de nome ou está temporariamente indisponível.</p>
+      <ul>
+        <li>Confira se o endereço foi digitado corretamente.</li>
+        <li>Volte para a <a href="/pt/">página inicial</a> ou veja o <a href="/pt/blog/">blog</a>.</li>
+      </ul>
+      <hr />
+      <h2 lang="en">This page cannot be displayed</h2>
+      <p lang="en">
+        The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+        Go back to the <a href="/en/">home page</a> or check the <a href="/en/blog/">blog</a>.
+      </p>
+      <p class="placeholder-note">HTTP 404: File not found</p>
+    </div>
+  </Window>
+</Base>
