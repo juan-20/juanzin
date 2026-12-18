@@ -23,9 +23,10 @@ const marquee =
     <p class="marquee" aria-hidden="true"><span>{marquee}</span></p>
     <ul class="buttons-88" aria-label={t('footer.buttons')}>
       {
-        buttons.map(({ data }) => (
+        buttons.map(({ id, data }) => (
           <li>
-            <a href={data.url} title={data.name}>
+            {/* O botão do próprio site segue o domínio do build (SITE_URL), não o do yaml */}
+            <a href={id === SITE.handle && Astro.site ? new URL('/', Astro.site).href : data.url} title={data.name}>
               <img src={data.image} alt={data.name} width="88" height="31" loading="lazy" />
             </a>
           </li>
