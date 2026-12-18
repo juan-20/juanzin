@@ -4,21 +4,18 @@ description: Meu setup, ferramentas e o que eu uso no dia a dia para programar.
 updatedDate: 2026-12-17
 ---
 
-<!-- PLACEHOLDER: preencher com o setup real -->
-
 Uma página [/uses](https://uses.tech/): o equipamento e as ferramentas que eu uso.
 
 ## hardware
 
-- Computador: <!-- TODO -->
-- Monitor: <!-- TODO -->
-- Teclado e mouse: <!-- TODO -->
+- Notebook: Dell G15, com RTX 3050 e 16 GB de RAM
+- Teclado: Machenike
+- Mouse: Logitech G502
 
-## software
+## sistema
 
-- Editor: <!-- TODO -->
-- Terminal: <!-- TODO -->
-- Sistema: Windows 11
+- No pessoal: Windows 11
+- No trabalho: Linux (Ubuntu)
 
 ## este site
 

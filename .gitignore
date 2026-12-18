@@ -7,3 +7,5 @@ dist/
 .wrangler/
 .DS_Store
 *.stackdump
+.dev.vars
+!.dev.vars.example

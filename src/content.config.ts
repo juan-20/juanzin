@@ -27,6 +27,10 @@ const pages = defineCollection({
     title: z.string(),
     description: z.string(),
     updatedDate: z.coerce.date().optional(),
+    /** Só na /now: linhas "rótulo: texto" com ícone */
+    items: z
+      .array(z.object({ icon: z.string(), label: z.string(), text: z.string(), url: z.string().optional() }))
+      .default([]),
   }),
 });
 

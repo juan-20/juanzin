@@ -1,0 +1,49 @@
+---
+import Window from './Window.astro';
+import { useT } from '../i18n/ui';
+import type { Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<Window title={t('widget.visits')} icon="eye" class="widget" id="w-visits" as="h2">
+  <div class="odometer" data-visits aria-hidden="true">
+    {'------'.split('').map((d) => <span>{d}</span>)}
+  </div>
+  <p class="sr-only" data-visits-label={t('widget.visitsLabel')} aria-live="polite"></p>
+  <p class="placeholder-note">{t('widget.visitsNote')}</p>
+</Window>
+
+<script>
+  // Conta uma vez por aba/sessão; depois só lê o número.
+  const KEY = 'juanzin:visit-counted';
+
+  async function updateVisits() {
+    const odometer = document.querySelector<HTMLElement>('[data-visits]');
+    const label = document.querySelector<HTMLElement>('[data-visits-label]');
+    if (!odometer) return;
+
+    const first = !sessionStorage.getItem(KEY);
+    try {
+      const res = await fetch('/api/visits', { method: first ? 'POST' : 'GET' });
+      if (!res.ok) throw new Error(String(res.status));
+      const { count } = (await res.json()) as { count: number };
+      if (first) sessionStorage.setItem(KEY, '1');
+
+      const digits = String(count).padStart(6, '0').split('');
+      odometer.replaceChildren(
+        ...digits.map((d) => Object.assign(document.createElement('span'), { textContent: d })),
+      );
+      if (label) label.textContent = label.dataset.visitsLabel!.replace('{n}', count.toLocaleString(document.documentElement.lang));
+    } catch {
+      odometer.classList.add('odometer--off');
+    }
+  }
+
+  updateVisits();
+</script>

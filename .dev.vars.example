@@ -1,0 +1,7 @@
+# Copie para .dev.vars (não vai para o git).
+# App em https://developer.spotify.com/dashboard, com o Redirect URI
+#   http://127.0.0.1:8888/callback   e a API "Web API" marcada.
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+# Preenchido por: npm run spotify:auth
+SPOTIFY_REFRESH_TOKEN=

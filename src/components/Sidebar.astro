@@ -1,9 +1,11 @@
 ---
 import { getEntry } from 'astro:content';
 import Window from './Window.astro';
+import MusicWidget from './MusicWidget.astro';
+import VisitCounter from './VisitCounter.astro';
 import { ROUTES, useT } from '../i18n/ui';
 import { getListing, countTags, archive, tagSlug } from '../lib/blog';
-import { SITE, type Lang } from '../site.config';
+import type { Lang } from '../site.config';
 
 interface Props {
   lang: Lang;
@@ -24,12 +26,7 @@ const monthName = (m: number) =>
 ---
 
 <aside class="stack" aria-label="Sidebar">
-  <Window title={t('widget.listening')} icon="headphone" class="widget" id="w-lastfm" as="h2">
-    <p style="margin: 0;">
-      <a href={SITE.links.lastfm}>last.fm/user/{SITE.lastfmUser}</a>
-    </p>
-    <p class="placeholder-note">{t('widget.listeningSoon')}</p>
-  </Window>
+  <MusicWidget lang={lang} />
 
   {
     now && (
@@ -93,10 +90,5 @@ const monthName = (m: number) =>
     )
   }
 
-  <Window title={t('widget.visits')} icon="eye" class="widget" id="w-visits" as="h2">
-    <div class="odometer" aria-hidden="true">
-      {'000000'.split('').map((d) => <span>{d}</span>)}
-    </div>
-    <p class="placeholder-note">v2</p>
-  </Window>
+  <VisitCounter lang={lang} />
 </aside>

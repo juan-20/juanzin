@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { ROUTES, useT } from '../i18n/ui';
-import { SITE, type Lang } from '../site.config';
+import { SITE, POSTHOG, type Lang } from '../site.config';
 
 interface Props {
   lang: Lang;
@@ -14,8 +14,8 @@ const buttons = await getCollection('links');
 const year = new Date().getFullYear();
 const marquee =
   lang === 'pt'
-    ? '★ bem-vindo(a) ao meu cantinho na internet ★ melhor visualizado em 1024x768 ★ assine o RSS ★'
-    : '★ welcome to my little corner of the internet ★ best viewed at 1024x768 ★ subscribe to the RSS ★';
+    ? '★ blog e projetos meus ★ post novo toda semana sobre o que eu construo, estudo ou acho legal ★'
+    : '★ my blog and projects ★ a new post every week about what I build, study or find cool ★';
 ---
 
 <footer class="window site-footer">
@@ -38,6 +38,7 @@ const marquee =
       <li><a href={SITE.links.linkedin} rel="me">LinkedIn</a></li>
       <li><a href={SITE.links.lastfm} rel="me">Last.fm</a></li>
       <li><a href={ROUTES.links[lang]}>{t('nav.links')}</a></li>
+      {POSTHOG.key && <li data-consent-open hidden><a href="#cookies">{t('footer.cookies')}</a></li>}
       <li><a href="#top">{t('footer.top')}</a></li>
     </ul>
     <p style="margin: 0;">© {year} {SITE.name} · {t('footer.made')}</p>

@@ -46,3 +46,44 @@ export function getRepoMeta(repo: string) {
   if (!cache.has(repo)) cache.set(repo, fetchRepo(repo));
   return cache.get(repo)!;
 }
+
+export interface RecentRepo {
+  name: string;
+  url: string;
+  description: string | null;
+  pushedAt: Date;
+}
+
+/** Repositórios públicos do usuário com push mais recente (sem forks). */
+export async function getRecentRepos(user: string, count = 3): Promise<RecentRepo[]> {
+  const token = import.meta.env.GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
+  try {
+    const res = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=${count + 5}&type=owner`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'juanzin-site-build',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      console.warn(`[github] repos de ${user}: HTTP ${res.status}`);
+      return [];
+    }
+    const data = (await res.json()) as {
+      name: string;
+      html_url: string;
+      description: string | null;
+      pushed_at: string;
+      fork: boolean;
+      archived: boolean;
+    }[];
+    return data
+      .filter((r) => !r.fork && !r.archived && r.name !== user)
+      .slice(0, count)
+      .map((r) => ({ name: r.name, url: r.html_url, description: r.description, pushedAt: new Date(r.pushed_at) }));
+  } catch (err) {
+    console.warn(`[github] repos de ${user}: ${(err as Error).message}`);
+    return [];
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "juanzin",
+  "compatibility_date": "2026-04-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Segredos (não ficam aqui): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET e
+  // SPOTIFY_REFRESH_TOKEN. Local: .dev.vars. Produção: npm run spotify:secrets.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "juanzin",
+      "database_id": "7cec5b37-2693-4bb9-9725-9749c588f321",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

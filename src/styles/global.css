@@ -1,6 +1,6 @@
 /* ==========================================================================
    juanzin — estilos globais
-   Estrutura omg.lol, roupa Neocities/Win98. Temas: win98 (claro) e noite (escuro).
+   Estrutura omg.lol, roupa Neocities/Win98. Temas: win98 (claro), amarelo (claro) e noite (escuro).
    ========================================================================== */
 
 /* ---------- Temas ---------- */
@@ -28,6 +28,34 @@
   --badge-text: #111111;
   --code-bg: #1e2228;
   --new: #d10000;
+}
+
+/* Amarelo: o Win98 claro com as janelas pintadas de amarelo, na linha dos
+   esquemas de cor alternativos do Windows antigo. Desktop teal igual; a barra
+   de título vira um marrom-oliva escuro para segurar o contraste do texto. */
+[data-theme='amarelo'] {
+  color-scheme: light;
+  --desk: #008080;
+  --desk-pattern: repeating-conic-gradient(#0a8585 0 25%, #007676 0 50%) 0 0 / 4px 4px;
+  --face: #ecc94b;
+  --hilite: #fff6c7;
+  --light: #f5dd7e;
+  --shadow: #9c7c1c;
+  --dark: #241c04;
+  --title-from: #4a3800;
+  --title-to: #8c6c0c;
+  --title-text: #fffbea;
+  --paper: #fff8d9;
+  --text: #1c1705;
+  --muted: #574a20;
+  --link: #0a35a8;
+  --visited: #5b1a8b;
+  --accent: #4a3800;
+  --mark: #ffe066;
+  --badge-bg: #fff0a6;
+  --badge-text: #1c1705;
+  --code-bg: #1e2228;
+  --new: #b00000;
 }
 
 /* Noite: o mesmo desktop teal do Win98 apagado à meia-noite, com âmbar de
@@ -93,6 +121,8 @@ h3 {
 h1 { font-size: 2.6rem; margin: 0 0 0.5rem; }
 h2 { font-size: 2rem; margin: 2rem 0 0.75rem; }
 h3 { font-size: 1.6rem; margin: 1.5rem 0 0.5rem; }
+
+h1, h2, h3 { text-wrap: balance; }
 
 a { color: var(--link); text-underline-offset: 2px; }
 a:visited { color: var(--visited); }
@@ -316,6 +346,9 @@ img { max-width: 100%; height: auto; }
 .title-bar-link:visited { color: inherit; }
 .title-bar-link:hover { background: none; text-decoration: underline; }
 
+/* No Windows em modo escuro a lista nativa do <select> ignora o tema sem isto */
+.select option { background: var(--paper); color: var(--text); }
+
 .select {
   appearance: none;
   padding-right: 1.75rem;
@@ -337,7 +370,7 @@ img { max-width: 100%; height: auto; }
 .profile__avatar {
   width: 112px;
   height: 112px;
-  image-rendering: pixelated;
+  object-fit: cover;
   background: var(--face);
   padding: 4px;
   box-shadow:
@@ -650,6 +683,64 @@ img { max-width: 100%; height: auto; }
 
 .placeholder-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.8rem; font-style: italic; }
 
+.odometer--off span { color: #5d5d5d; }
+
+/* Estado de carregamento: blocos no formato do conteúdo final */
+.skeleton {
+  display: block;
+  background: var(--badge-bg);
+  animation: skeleton-blink 1.2s steps(2, jump-none) infinite;
+}
+.skeleton--line { height: 0.8em; margin: 0.25rem 0; }
+.skeleton--short { width: 60%; }
+@keyframes skeleton-blink { 50% { opacity: 0.45; } }
+
+/* ---------- Música (Spotify) ---------- */
+.music {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+  min-height: 64px;
+}
+.music > .placeholder-note { grid-column: 1 / -1; margin: 0; }
+.music:has(> .placeholder-note) { min-height: 0; }
+
+.music__cover {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  color: var(--muted);
+  box-shadow:
+    inset 1px 1px var(--shadow),
+    inset -1px -1px var(--hilite);
+  border: 1px solid var(--shadow);
+}
+.music__cover--empty { background: var(--face); }
+
+.music__text { display: grid; gap: 0.1rem; min-width: 0; }
+.music__track { overflow-wrap: anywhere; }
+.music__artist { overflow-wrap: anywhere; }
+.music__status { color: var(--muted); font-size: 0.8rem; }
+.music__profile { margin: 0.6rem 0 0; font-size: 0.8rem; }
+
+/* ---------- Banner de cookies ---------- */
+.consent {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 100;
+  width: min(380px, calc(100vw - 2rem));
+}
+.consent[hidden] { display: none; }
+.consent .title-bar-text { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: inherit; }
+.consent .window-body p { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.consent__actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+
+.giscus-mount { margin-top: 0.75rem; }
+
 /* ---------- Rodapé ---------- */
 .site-footer .window-body {
   display: grid;
@@ -756,9 +847,112 @@ img { max-width: 100%; height: auto; }
   padding: 0;
   list-style: none;
   font-size: 0.8rem;
+  align-items: baseline;
 }
 
+/* O breadcrumb fica dentro de .prose: não herda o espaçamento das listas de texto */
+.breadcrumbs li + li { margin-top: 0; }
+
 .breadcrumbs li + li::before { content: '›'; margin-right: 0.35rem; color: var(--muted); }
+
+/* ---------- /now ---------- */
+.now-list { margin: 1rem 0; padding: 0; }
+.now-list__row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed var(--shadow);
+}
+.now-list__row:last-child { border-bottom: 0; }
+.now-list dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: start;
+  color: var(--accent);
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.now-list dd { margin: 0; text-wrap: pretty; }
+.now-list__date { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.now-list__repos { margin: 0; padding: 0; list-style: none; }
+.prose .now-list__repos li + li { margin-top: 0.2rem; }
+
+@media (max-width: 480px) {
+  .now-list__row { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
+
+/* ---------- /links ---------- */
+.find-me {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.prose .find-me li + li { margin-top: 0; }
+.find-me__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow:
+    inset -1px -1px var(--hilite),
+    inset 1px 1px var(--shadow);
+}
+.find-me__link:visited { color: var(--text); }
+.find-me__link:hover { background: var(--mark); color: var(--text); }
+.find-me__link .icon { grid-row: 1 / span 2; color: var(--accent); }
+.find-me__name { font-weight: 700; color: var(--link); text-decoration: underline; }
+.find-me__handle {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  margin: 1rem 0;
+}
+.my-button__img { flex: none; image-rendering: pixelated; }
+.my-button__code { flex: 1 1 16rem; min-width: 0; }
+.my-button__textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+  box-shadow:
+    inset -1px -1px var(--hilite),
+    inset 1px 1px var(--shadow),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--dark);
+}
+.my-button__actions { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem 0 0; }
+.my-button__status { color: var(--muted); font-size: 0.8rem; }
+
+@media (max-width: 480px) {
+  .find-me { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- Movimento reduzido ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -5,14 +5,22 @@ Especificação completa em [SPEC.md](SPEC.md).
 
 ## Rodar
 
+Precisa de Node ≥ 22.19 (o wrangler exige). Com nvm-windows: `nvm use 22.24.0` (a versão está no `.nvmrc`).
+
 ```bash
 npm install
-npm run dev       # http://localhost:4321 com hot reload (rascunhos aparecem)
-npm run build     # gera dist/
-npm run preview   # serve o dist/ gerado
+cp .dev.vars.example .dev.vars   # e preencha o app do Spotify (veja abaixo)
+npm run db:migrate               # cria a tabela do contador no D1 local
+npm run dev                      # http://localhost:4321 (rascunhos aparecem)
+npm run build && npm run preview # o site como vai rodar no Worker
 ```
 
-Node ≥ 22.12 (Astro 6). Para usar o Astro 7 depois, é preciso Node ≥ 22.23.
+As páginas são todas pré-renderizadas. Só `src/pages/api/` roda no Worker:
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/music` | música mais ouvida no Spotify nas últimas ~4 semanas (cache de 1h na borda) |
+| `GET/POST /api/visits` | contador de visitas no D1 (POST só do próprio domínio, 1x por sessão) |
 
 ## Onde editar
 
@@ -44,13 +52,26 @@ draft: false
 - Post só em uma língua aparece na outra com o selo "disponível só em português/English".
 - `draft: true` só aparece no `npm run dev`.
 
-## Deploy (Cloudflare)
+## Deploy (Cloudflare Workers + GitHub Actions)
+
+O workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) faz build e deploy a cada push na `main`
+e uma vez por dia (para atualizar estrelas e datas dos projetos do GitHub). Configuração, uma vez só:
 
 1. Suba o repo para o GitHub (`juan-20/juanzin`, público).
-2. Na Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
-3. Build command `npm run build`, output `dist`, variável `NODE_VERSION=22`.
-4. Opcional: `GITHUB_TOKEN` (somente leitura de repos públicos) para não bater no limite da API ao buscar estrelas.
-5. Quando tiver domínio: `SITE_URL=https://seudominio` nas variáveis de build.
+2. `npx wrangler login` e `npx wrangler d1 create juanzin`. Copie o `database_id` para o [wrangler.jsonc](wrangler.jsonc).
+3. Música da sidebar (Spotify; o dono do app precisa ser Premium):
+   1. Em https://developer.spotify.com/dashboard crie um app, com Redirect URI `http://127.0.0.1:8888/callback`
+      e a API "Web API" marcada. Copie Client ID e Client Secret para o `.dev.vars`.
+   2. `npm run spotify:auth` abre o Spotify, você autoriza e o refresh token vai para o `.dev.vars`.
+   3. `npm run spotify:secrets` envia os 3 segredos para o Worker.
+   4. Opcional: a URL do perfil que o passo 2 mostra vai em `links.spotify` no [site.config.ts](src/site.config.ts).
+4. No GitHub, em **Settings → Secrets and variables → Actions**:
+   - Secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers" + permissão D1 Edit) e `CLOUDFLARE_ACCOUNT_ID`.
+   - Variables: `SITE_URL` (quando tiver domínio), `PUBLIC_POSTHOG_KEY` e, se usar a região EU, `PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`.
+5. Comentários: ligue Discussions no repo, instale o app https://github.com/apps/giscus, pegue `repoId` e `categoryId`
+   em https://giscus.app e preencha `GISCUS` em [src/site.config.ts](src/site.config.ts).
+
+Sem `PUBLIC_POSTHOG_KEY` o banner de cookies nem aparece. Sem os ids do giscus, a janela de comentários some.
 
 ## Pendências
 

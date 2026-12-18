@@ -1,30 +1,27 @@
 ---
-title: Olá, mundo (de novo)
-description: Um site pessoal com cara de 2005, feito em 2026. Por que, como e o que vai ter por aqui.
+title: Olá, novo mundo
+description: Fiz um site pessoal com cara de blog antigo. Aqui conto por que e como ele funciona.
 pubDate: 2026-12-17
-tags: [meta, astro, indie-web]
+tags: [astro, '2000']
 translationKey: ola-mundo
 ---
 
-<!-- PLACEHOLDER: primeiro post de exemplo, reescreva com a sua voz -->
+<!-- PLACEHOLDER: primeiro post de exemplo, revise com a sua voz -->
 
-Bem-vindo(a) ao meu cantinho na internet! 👋
+Este é o primeiro post do juanzin.
 
-Lembra quando todo mundo tinha um blog, com contador de visitas, lista de links na lateral e um GIF animado de "em construção"? Este site é uma homenagem a essa época, só que com HTML semântico, carregando rápido e funcionando no celular.
+Eu queria um lugar meu para juntar projetos e textos, e não queria que ele parecesse mais um portfólio de template. A referência foram os blogs que eu lia antigamente, com contador de visitas, links na lateral e janelas do Windows 98. Por baixo é um site atual: abre rápido e funciona no celular.
 
-## o que vai ter por aqui
+## o que vai ter aqui
 
-- **Posts toda semana** sobre o que eu construo e estudo
-- **Projetos** que eu fiz, com o código no GitHub
-- Uma página [/now](/pt/now/) com o que eu ando fazendo
-- Um pouco de bagunça boa dos anos 2000
+Um post por semana sobre o que eu estiver construindo ou estudando, ou sobre qualquer coisa que eu ache legal. Os mesmos assuntos também vão para o LinkedIn, às vezes num formato mais curto.
+
+Além dos posts tem a lista de projetos, com o código no GitHub, e uma página [/now](/pt/now/) que eu atualizo quando muda alguma coisa na minha rotina.
 
 ## como foi feito
 
-```ts
-const stack = ['Astro', 'Cloudflare', 'Markdown', 'nostalgia'];
-```
+O Astro gera as páginas e a Cloudflare serve tudo. Os posts são arquivos Markdown no repositório, então publicar um texto novo é criar um arquivo e abrir um PR.
 
-Os posts são arquivos Markdown no repositório. O site é estático, então carrega rápido e quase não tem JavaScript.
+As poucas partes dinâmicas rodam num Worker: o contador de visitas, que fica num banco D1, e o widget que mostra o que estou ouvindo no Spotify. Esse widget ia usar o Last.fm, mas no meio do caminho a API deles passou a exigir assinatura Pro e eu troquei de fonte.
 
-Assine o [RSS](/pt/rss.xml) se você é das antigas. 📡
+Se você usa leitor de RSS, o feed é [este aqui](/pt/rss.xml).

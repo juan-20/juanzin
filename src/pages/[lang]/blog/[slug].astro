@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Window from '../../../components/Window.astro';
 import Icon from '../../../components/Icon.astro';
+import Comments from '../../../components/Comments.astro';
 import { ROUTES, formatDate, otherLang, useT } from '../../../i18n/ui';
 import {
   getAllPosts,
@@ -135,7 +136,5 @@ const jsonLd = [
     </article>
   </Window>
 
-  <Window title={t('blog.comments')} icon="message" id="comments">
-    <p class="placeholder-note">{t('blog.commentsSoon')}</p>
-  </Window>
+  <Comments lang={lang} term={post.data.translationKey} />
 </Base>

@@ -1,14 +1,21 @@
 ---
 title: agora
-description: Construindo este site do zero, com cara de 2005.
+description: Trabalhando com Node, lendo Fúria Vermelha e morando em Belo Horizonte.
 updatedDate: 2026-12-17
+# Cada item vira uma linha da página. icon: nome de um ícone em node_modules/pixelarticons/svg/
+items:
+  - icon: briefcase
+    label: trabalho
+    text: Trabalho com Node.
+  - icon: book-open
+    label: lendo
+    text: Fúria Vermelha.
+  - icon: map-pin
+    label: morando
+    text: Em Belo Horizonte.
+  - icon: code
+    label: construindo
+    text: Este site, com Astro e Cloudflare.
 ---
 
-<!-- PLACEHOLDER: atualize sempre que mudar alguma coisa -->
-
 Esta é uma página [/now](https://nownownow.com/about): o que eu ando fazendo neste momento da vida.
-
-- 🛠️ **Construindo** este site, com Astro e muita nostalgia
-- 📚 **Estudando** <!-- TODO -->
-- 📖 **Lendo** <!-- TODO -->
-- 🎧 **Ouvindo** o que aparecer no widget do Last.fm aí do lado

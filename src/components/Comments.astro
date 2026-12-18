@@ -1,0 +1,73 @@
+---
+/**
+ * Comentários com giscus. PT e EN do mesmo post compartilham a mesma discussão
+ * (o termo é o translationKey). Não renderiza nada até GISCUS estar configurado.
+ */
+import Window from './Window.astro';
+import { useT } from '../i18n/ui';
+import { GISCUS, type Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  term: string;
+}
+
+const { lang, term } = Astro.props;
+const t = useT(lang);
+const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
+---
+
+{
+  enabled && (
+    <Window title={t('blog.comments')} icon="message" id="comments">
+      <p class="placeholder-note">{t('blog.commentsNote')}</p>
+      <div
+        class="giscus-mount"
+        data-giscus-mount
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+        data-term={term}
+        data-lang={lang}
+      ></div>
+    </Window>
+  )
+}
+
+<script>
+  const ORIGIN = 'https://giscus.app';
+  const themeFor = () => (document.documentElement.dataset.theme === 'noite' ? 'noborder_dark' : 'noborder_light');
+
+  const mount = document.querySelector<HTMLElement>('[data-giscus-mount]');
+  if (mount) {
+    const d = mount.dataset;
+    const script = document.createElement('script');
+    script.src = `${ORIGIN}/client.js`;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    const attrs: Record<string, string> = {
+      'data-repo': d.repo!,
+      'data-repo-id': d.repoId!,
+      'data-category': d.category!,
+      'data-category-id': d.categoryId!,
+      'data-mapping': 'specific',
+      'data-term': d.term!,
+      'data-strict': '1',
+      'data-reactions-enabled': '1',
+      'data-emit-metadata': '0',
+      'data-input-position': 'top',
+      'data-theme': themeFor(),
+      'data-lang': d.lang === 'pt' ? 'pt' : 'en',
+      'data-loading': 'lazy',
+    };
+    for (const [k, v] of Object.entries(attrs)) script.setAttribute(k, v);
+    mount.append(script);
+
+    // Acompanha a troca de tema do site sem recarregar o iframe.
+    new MutationObserver(() => {
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: themeFor() } } }, ORIGIN);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>

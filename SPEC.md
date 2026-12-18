@@ -22,7 +22,7 @@ Posts semanais nascem de uma automação com Claude que propõe pautas, escreve 
 | Hospedagem | Cloudflare (Workers/Pages + D1). Domínio próprio a comprar |
 | i18n | `/pt/` (padrão) e `/en/`; post pode existir numa língua só, com aviso; tradução rascunhada por IA e revisada |
 | Projetos | Curadoria manual em arquivo; estrelas/linguagem/último push buscados no build |
-| Widgets | Contador de visitas real (só visual), Last.fm (faixa top 7 dias), comentários giscus, RSS, botões 88x31/webring |
+| Widgets | Contador de visitas real (só visual), música mais ouvida (~4 semanas) via Spotify (era Last.fm), comentários giscus, RSS, botões 88x31/webring |
 | Fora | Guestbook, player MIDI |
 | Páginas extras | `/now`, `/uses`, CV em PDF |
 | SEO | Completo: HTML semântico, hreflang, sitemap, RSS por idioma, JSON-LD, OG images automáticas |
@@ -61,7 +61,7 @@ Cada rota existe em `/pt/...` e `/en/...` (slugs podem ser traduzidos).
 | `/{lang}/rss.xml` | Feed por idioma |
 | `/cv-juan-andrade-{pt,en}.pdf` | Currículo |
 | `/api/counter` | Contador de visitas (servidor) |
-| `/api/lastfm` | Faixa top da semana (servidor) |
+| `/api/music` | Mais ouvida das últimas ~4 semanas (servidor, Spotify) |
 | `/404` | 404 temática ("Esta página não pôde ser exibida" estilo IE6) |
 
 ## 5. Home
@@ -71,8 +71,8 @@ Cada rota existe em `/pt/...` e `/en/...` (slugs podem ser traduzidos).
 │ [barra: juanzin.exe]            [PT|EN]  [tema ▾]            │
 ├──────────────────────────────────────────────┬───────────────┤
 │  ┌─ card de perfil ────────────────────────┐ │ ♫ ouvindo     │
-│  │ avatar  Juan Andrade                    │ │  (Last.fm)    │
-│  │         dev fullstack · TS/Go           │ │               │
+│  │ avatar  Juan Andrade                    │ │  (música)     │
+│  │         eng. software backend           │ │               │
 │  │ [GitHub] [LinkedIn] [e-mail] [CV]       │ │ /now resumo   │
 │  └─────────────────────────────────────────┘ │               │
 │  ┌─ últimos posts ─────────────────────────┐ │ arquivo       │
@@ -155,7 +155,7 @@ No build, para cada `repo`: estrelas, linguagem principal e data do último push
 | Widget | Implementação |
 |---|---|
 | **Contador** | `/api/counter` incrementa e devolve o total. Armazenado em **D1** (não KV: o plano grátis do KV só aceita 1.000 escritas/dia, o que estoura com tráfego modesto). Sem cookie nem IP salvo. Exibido em dígitos estilo odômetro. |
-| **Last.fm** | `/api/lastfm` chama `user.getTopTracks` (`user=juancho-20`, `period=7day`, `limit=1`), com cache de 1h. A chave da API fica em secret no servidor. A imagem do getTopTracks costuma vir vazia/placeholder, então a capa vem de `track.getInfo`/`album.getInfo`, com fallback para um disquete pixelado. |
+| **Música** | `/api/music` usa a API do Spotify com a conta do Juan: `me/top/tracks?time_range=short_term&limit=1`, o período mais curto que a API oferece (~4 semanas, sem contagem de plays). Escopo `user-top-read`. Refresh token em segredo; access token (1h) e eventual refresh token novo ficam na tabela `kv` do D1. Cache de 1h na borda. **Histórico (dez/2026):** a API de leitura do Last.fm passou a exigir Pro; o ListenBrainz foi testado, mas dependia de alimentar a conta à parte. |
 | **Comentários** | giscus (GitHub Discussions do repo do site); tema CSS customizado retrô; idioma segue a página; carrega só ao rolar até ele. Exige repo **público** com Discussions ligado. |
 | **PostHog** | Não carrega/não grava cookie antes do consentimento. Banner = janela de diálogo Win98 com **[Aceitar]** e **[Recusar]** do mesmo peso (exigência LGPD). Aceitar → captura com cookies; recusar → nada. Escolha salva e alterável no rodapé ("privacidade"). Session replay ligado com mascaramento de inputs. |
 | **Tema** | Seletor na barra superior; ver §3. |
@@ -219,7 +219,7 @@ merge ─► Cloudflare publica ─► Issue fecha ─► você posta no LinkedI
 | Repo | novo, **público** (necessário para o giscus), ex.: `juan-20/juanzin` |
 | Deploy | Cloudflare conectada ao repo; `main` → produção, PRs → preview |
 | Banco | D1 `juanzin` (tabela `counter`) |
-| Secrets Cloudflare | `LASTFM_API_KEY` |
+| Secrets Cloudflare | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` |
 | Variáveis públicas | `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` |
 | Secrets GitHub | `CLAUDE_CODE_OAUTH_TOKEN`, `CF_DEPLOY_HOOK` |
 | Domínio | a comprar (Cloudflare Registrar); até lá, subdomínio gratuito da Cloudflare |
@@ -227,7 +227,7 @@ merge ─► Cloudflare publica ─► Issue fecha ─► você posta no LinkedI
 ## 13. Fases
 
 1. **v1: site estático.** Projeto Astro, os 2 temas e o layout, home, sobre, projetos (com placeholders), blog com i18n, now, uses, links, 404, SEO completo, OG, RSS, deploy na Cloudflare.
-2. **v2: widgets dinâmicos.** Contador (D1), Last.fm, giscus, PostHog + banner, rebuild diário dos dados do GitHub.
+2. **v2: widgets dinâmicos.** Contador (D1), música (Spotify), giscus, PostHog + banner, rebuild diário dos dados do GitHub.
 3. **v3: automação de posts.** Arquivo de voz e prompts, os 3 workflows, teste de ponta a ponta com uma pauta real.
 4. **Lançamento.** Domínio, conteúdo real (bio, foto, CV, repos), checklist (Lighthouse, links quebrados, hreflang, OG no LinkedIn Post Inspector).
 
@@ -238,7 +238,7 @@ merge ─► Cloudflare publica ─► Issue fecha ─► você posta no LinkedI
 - [ ] Foto e/ou avatar pixelado
 - [ ] CV em PDF (PT e EN)
 - [ ] Comprar o domínio (candidatos: `juanzin.dev`, `juanzin.com.br`; checar disponibilidade)
-- [ ] Criar a API key do Last.fm
+- [ ] Criar o app no Spotify e rodar `npm run spotify:auth`
 - [ ] Criar o projeto no PostHog (região US ou EU)
 - [ ] E-mail de contato público (qual?)
 - [ ] O texto do LinkedIn sai em PT, EN ou ambos?

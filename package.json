@@ -7,15 +7,34 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "types": "wrangler types --include-runtime=false",
+    "db:migrate": "wrangler d1 migrations apply juanzin --local",
+    "deploy": "astro build && wrangler d1 migrations apply juanzin --remote && wrangler deploy",
+    "spotify:auth": "node scripts/spotify-auth.mjs",
+    "spotify:secrets": "node scripts/spotify-secrets.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/vt323": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^6.4.8",
     "pixelarticons": "^2.4.2",
+    "posthog-js": "^1.465.2",
     "satori": "^0.67.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^6.0.3",
+    "vite": "^7.3.8",
+    "wrangler": "^4.175.0"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "overrides": {
+    "@astrojs/language-server": "~2.16.16"
   }
 }

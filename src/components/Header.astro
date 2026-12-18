@@ -62,6 +62,7 @@ const nav: { key: RouteKey; label: string }[] = [
       </label>
       <select id="theme-select" class="select" data-theme-select>
         <option value="win98">{t('theme.win98')}</option>
+        <option value="amarelo">{t('theme.amarelo')}</option>
         <option value="noite">{t('theme.noite')}</option>
       </select>
     </div>
@@ -70,10 +71,19 @@ const nav: { key: RouteKey; label: string }[] = [
 
 <script>
   const select = document.querySelector<HTMLSelectElement>('[data-theme-select]');
+
+  /** A barra do navegador no celular acompanha a cor do desktop do tema atual. */
+  const syncThemeColor = () => {
+    const desk = getComputedStyle(document.documentElement).getPropertyValue('--desk').trim();
+    if (desk) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', desk);
+  };
+  syncThemeColor();
+
   if (select) {
     select.value = document.documentElement.dataset.theme ?? 'win98';
     select.addEventListener('change', () => {
       document.documentElement.dataset.theme = select.value;
+      syncThemeColor();
       try {
         localStorage.setItem('theme', select.value);
       } catch {}

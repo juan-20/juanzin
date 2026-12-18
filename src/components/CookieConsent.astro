@@ -1,0 +1,105 @@
+---
+/**
+ * Banner de consentimento (LGPD) para o PostHog. O PostHog só é baixado depois
+ * do "Aceitar". A escolha fica em localStorage e pode ser revista pelo link
+ * "cookies" do rodapé (qualquer elemento com data-consent-open).
+ */
+import Icon from './Icon.astro';
+import { useT } from '../i18n/ui';
+import { POSTHOG, type Lang } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+{
+  POSTHOG.key && (
+    <section
+      class="window consent"
+      data-consent
+      data-key={POSTHOG.key}
+      data-host={POSTHOG.host}
+      aria-labelledby="consent-title"
+      hidden
+    >
+      <div class="title-bar">
+        <h2 class="title-bar-text" id="consent-title">
+          <Icon name="info-box" size={18} />
+          {t('consent.title')}
+        </h2>
+      </div>
+      <div class="window-body">
+        <p>{t('consent.text')}</p>
+        <div class="consent__actions">
+          <button type="button" class="btn" data-consent-choice="granted">
+            {t('consent.accept')}
+          </button>
+          <button type="button" class="btn" data-consent-choice="denied">
+            {t('consent.decline')}
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import type { PostHog } from 'posthog-js';
+
+  const STORAGE = 'juanzin:consent';
+  const banner = document.querySelector<HTMLElement>('[data-consent]');
+  let posthog: PostHog | null = null;
+
+  async function startPosthog(key: string, host: string) {
+    if (posthog) {
+      posthog.opt_in_capturing();
+      return;
+    }
+    const mod = await import('posthog-js');
+    posthog = mod.default;
+    posthog.init(key, {
+      api_host: host,
+      person_profiles: 'identified_only',
+      capture_pageview: true,
+      capture_pageleave: true,
+      respect_dnt: true,
+    });
+  }
+
+  function stopPosthog() {
+    if (!posthog) return;
+    posthog.opt_out_capturing();
+    posthog.reset();
+  }
+
+  if (banner) {
+    const { key, host } = banner.dataset as { key: string; host: string };
+    const choice = localStorage.getItem(STORAGE);
+
+    if (choice === 'granted') startPosthog(key, host);
+    else if (choice === null) banner.hidden = false;
+
+    banner.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.consentChoice!;
+        localStorage.setItem(STORAGE, value);
+        banner.hidden = true;
+        if (value === 'granted') startPosthog(key, host);
+        else stopPosthog();
+      });
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((link) => {
+      link.hidden = false;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        banner.hidden = false;
+        banner.querySelector<HTMLButtonElement>('[data-consent-choice]')?.focus();
+      });
+    });
+  }
+</script>

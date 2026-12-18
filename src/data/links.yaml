@@ -4,6 +4,6 @@
 
 - id: juanzin
   name: juanzin
-  url: https://juanzin.pages.dev
+  url: https://juanzin.dev # mesmo domínio de SITE_URL (astro.config.mjs)
   image: /buttons/juanzin.svg
   kind: site

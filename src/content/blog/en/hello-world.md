@@ -1,30 +1,27 @@
 ---
-title: Hello, world (again)
-description: A personal site that looks like 2005, built in 2026. Why, how and what you'll find here.
+title: Hello, new world
+description: I made a personal site that looks like an old blog. Here's why and how it works.
 pubDate: 2026-12-17
-tags: [meta, astro, indie-web]
+tags: [astro, '2000']
 translationKey: ola-mundo
 ---
 
-<!-- PLACEHOLDER: sample first post, rewrite it in your own voice -->
+<!-- PLACEHOLDER: sample first post, revise it in your own voice -->
 
-Welcome to my little corner of the internet! 👋
+This is the first post on juanzin.
 
-Remember when everyone had a blog, with a visitor counter, a list of links on the side and an animated "under construction" GIF? This site is a tribute to that era, but with semantic HTML, fast loading and working on your phone.
+I wanted a place of my own for projects and writing, and I didn't want it to look like one more portfolio template. I took my cues from the blogs I used to read: a visitor counter, links down the side, Windows 98 windows. Underneath it's a current site that loads fast and works on a phone.
 
-## what you'll find here
+## what's here
 
-- **Weekly posts** about what I build and learn
-- **Projects** I've made, with the code on GitHub
-- A [/now](/en/now/) page with what I'm up to
-- A bit of good old 2000s mess
+One post a week about whatever I'm building or studying, or about anything I find cool. The same topics also go to LinkedIn, sometimes in a shorter form.
 
-## how it's made
+Besides the posts there's a list of projects, with the code on GitHub, and a [/now](/en/now/) page I update when something in my routine changes.
 
-```ts
-const stack = ['Astro', 'Cloudflare', 'Markdown', 'nostalgia'];
-```
+## how it's built
 
-Posts are Markdown files in the repository. The site is static, so it loads fast and ships almost no JavaScript.
+Astro builds the pages and Cloudflare serves them. Posts are Markdown files in the repository, so publishing a new one means adding a file and opening a PR.
 
-Subscribe to the [RSS](/en/rss.xml) if you're old school. 📡
+The few dynamic bits run on a Worker: the visitor counter, stored in a D1 database, and the widget that shows what I'm listening to on Spotify. That widget was going to use Last.fm, but partway through their API started requiring a Pro subscription, so I switched.
+
+If you use an RSS reader, the feed is [right here](/en/rss.xml).

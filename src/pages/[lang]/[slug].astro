@@ -8,7 +8,8 @@ import Base from '../../layouts/Base.astro';
 import Window from '../../components/Window.astro';
 import ProfileCard from '../../components/ProfileCard.astro';
 import Icon from '../../components/Icon.astro';
-import { getRepoMeta } from '../../lib/github';
+import { getRecentRepos, getRepoMeta } from '../../lib/github';
+import { getListing } from '../../lib/blog';
 import { ROUTES, formatDate, useT, type RouteKey } from '../../i18n/ui';
 import { LOCALES, SITE, personLd, type Lang } from '../../site.config';
 
@@ -46,6 +47,7 @@ let title = '';
 let description = '';
 let updatedDate: Date | undefined;
 let Content: any = null;
+let items: { icon: string; label: string; text: string; url?: string }[] = [];
 
 if (page.view === 'markdown') {
   const entry = await getEntry('pages', `${page.entry}/${lang}`);
@@ -53,6 +55,7 @@ if (page.view === 'markdown') {
   title = entry.data.title;
   description = entry.data.description;
   updatedDate = entry.data.updatedDate;
+  items = entry.data.items;
   ({ Content } = await render(entry));
 } else if (page.view === 'projects') {
   title = t('projects.title');
@@ -61,8 +64,8 @@ if (page.view === 'markdown') {
   title = t('nav.links');
   description =
     lang === 'pt'
-      ? 'Botões 88x31, sites que eu gosto e webrings. Pegue meu botão e me linke!'
-      : '88x31 buttons, sites I like and webrings. Grab my button and link me!';
+      ? 'Onde me achar na internet. Se você tem um site, pode pegar meu botão 88x31 e me linkar.'
+      : 'Where to find me online. If you have a site, grab my 88x31 button and link to me.';
 }
 
 const projects =
@@ -79,6 +82,17 @@ const otherButtons = buttons.filter((b) => b.id !== SITE.handle);
 const buttonCode = ownButton
   ? `<a href="${new URL('/', site).href}"><img src="${new URL(ownButton.data.image, site).href}" width="88" height="31" alt="${SITE.handle}"></a>`
   : '';
+// /links: perfis que aparecem em "onde me achar"
+const profiles = [
+  { icon: 'github', name: 'GitHub', handle: SITE.githubUser, url: SITE.links.github },
+  { icon: 'linkedin', name: 'LinkedIn', handle: 'juan-andrade200', url: SITE.links.linkedin },
+  { icon: 'music', name: 'Spotify', handle: SITE.name, url: SITE.links.spotify },
+  { icon: 'rss', name: 'RSS', handle: lang === 'pt' ? 'posts do blog' : 'blog posts', url: `/${lang}/rss.xml` },
+].filter((p): p is typeof p & { url: string } => Boolean(p.url));
+
+// /now: atividade recente, atualizada a cada build (o deploy roda todo dia)
+const latestPost = page.key === 'now' ? (await getListing(lang))[0] : undefined;
+const recentRepos = page.key === 'now' ? await getRecentRepos(SITE.githubUser) : [];
 
 const jsonLd = page.key === 'about' ? personLd(site) : undefined;
 ---
@@ -97,6 +111,60 @@ const jsonLd = page.key === 'about' ? personLd(site) : undefined;
     {page.view === 'markdown' && Content && (
       <div class="prose">
         <Content />
+        {items.length > 0 && (
+          <dl class="now-list">
+            {items.map((item) => (
+              <div class="now-list__row">
+                <dt>
+                  <Icon name={item.icon} />
+                  {item.label}
+                </dt>
+                <dd>{item.url ? <a href={item.url}>{item.text}</a> : item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {(latestPost || recentRepos.length > 0) && (
+          <>
+            <h2>{lang === 'pt' ? 'atividade recente' : 'recent activity'}</h2>
+            <dl class="now-list">
+              {latestPost && (
+                <div class="now-list__row">
+                  <dt>
+                    <Icon name="article" />
+                    {lang === 'pt' ? 'último post' : 'latest post'}
+                  </dt>
+                  <dd>
+                    <a href={latestPost.url}>{latestPost.post.data.title}</a>{' '}
+                    <time class="now-list__date" datetime={latestPost.post.data.pubDate.toISOString()}>
+                      {formatDate(latestPost.post.data.pubDate, lang)}
+                    </time>
+                  </dd>
+                </div>
+              )}
+              {recentRepos.length > 0 && (
+                <div class="now-list__row">
+                  <dt>
+                    <Icon name="github" />
+                    {lang === 'pt' ? 'mexendo em' : 'pushing to'}
+                  </dt>
+                  <dd>
+                    <ul class="now-list__repos">
+                      {recentRepos.map((repo) => (
+                        <li>
+                          <a href={repo.url}>{repo.name}</a>{' '}
+                          <time class="now-list__date" datetime={repo.pushedAt.toISOString()}>
+                            {formatDate(repo.pushedAt, lang)}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </>
+        )}
         {updatedDate && (
           <p class="placeholder-note">
             {lang === 'pt' ? 'Atualizado em' : 'Updated on'}{' '}
@@ -176,31 +244,79 @@ const jsonLd = page.key === 'about' ? personLd(site) : undefined;
     {page.view === 'links' && (
       <div class="prose">
         <p>{description}</p>
+
+        <h2>{lang === 'pt' ? 'onde me achar' : 'find me'}</h2>
+        <ul class="find-me">
+          {profiles.map((p) => (
+            <li>
+              <a href={p.url} class="find-me__link">
+                <Icon name={p.icon} size={20} />
+                <span class="find-me__name">{p.name}</span>
+                <span class="find-me__handle">{p.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
         {ownButton && (
           <>
             <h2>{lang === 'pt' ? 'meu botão' : 'my button'}</h2>
-            <p>
-              <img src={ownButton.data.image} alt={SITE.handle} width="88" height="31" style="image-rendering: pixelated;" />
-            </p>
-            <label for="button-code">{lang === 'pt' ? 'Cole no seu site:' : 'Paste it on your site:'}</label>
-            <textarea id="button-code" readonly rows="3" style="display:block;width:100%;font-family:monospace;font-size:0.8rem;margin-top:0.35rem;">{buttonCode}</textarea>
+            <div class="my-button">
+              <img src={ownButton.data.image} alt={SITE.handle} width="88" height="31" class="my-button__img" />
+              <div class="my-button__code">
+                <label for="button-code">{lang === 'pt' ? 'Cole este código no seu site:' : 'Paste this code on your site:'}</label>
+                <textarea id="button-code" class="my-button__textarea" readonly rows="3" spellcheck="false">{buttonCode}</textarea>
+                <p class="my-button__actions">
+                  <button
+                    type="button"
+                    class="btn"
+                    data-copy-button
+                    data-done={lang === 'pt' ? 'Copiado!' : 'Copied!'}
+                    data-fail={lang === 'pt' ? 'Código selecionado: use Ctrl+C.' : 'Code selected: press Ctrl+C.'}
+                  >
+                    <Icon name="copy" />
+                    <span>{lang === 'pt' ? 'Copiar código' : 'Copy code'}</span>
+                  </button>
+                  <span class="my-button__status" role="status" aria-live="polite"></span>
+                </p>
+              </div>
+            </div>
           </>
         )}
-        <h2>{lang === 'pt' ? 'amigos & sites legais' : 'friends & cool sites'}</h2>
-        {otherButtons.length > 0 ? (
-          <ul class="buttons-88" style="justify-content: flex-start;">
-            {otherButtons.map(({ data }) => (
-              <li>
-                <a href={data.url} title={data.name}>
-                  <img src={data.image} alt={data.name} width="88" height="31" loading="lazy" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="placeholder-note">{lang === 'pt' ? 'Em construção' : 'Under construction'}</p>
+
+        {otherButtons.length > 0 && (
+          <>
+            <h2>{lang === 'pt' ? 'amigos & sites legais' : 'friends & cool sites'}</h2>
+            <ul class="buttons-88" style="justify-content: flex-start;">
+              {otherButtons.map(({ data }) => (
+                <li>
+                  <a href={data.url} title={data.name}>
+                    <img src={data.image} alt={data.name} width="88" height="31" loading="lazy" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
+      <script>
+        const btn = document.querySelector<HTMLButtonElement>('[data-copy-button]');
+        const area = document.querySelector<HTMLTextAreaElement>('#button-code');
+        const status = document.querySelector<HTMLElement>('.my-button__status');
+        btn?.addEventListener('click', async () => {
+          if (!area || !status) return;
+          try {
+            await navigator.clipboard.writeText(area.value);
+            status.textContent = btn.dataset.done ?? '';
+          } catch {
+            // Sem permissão de clipboard: deixa o código selecionado para copiar na mão
+            area.focus();
+            area.select();
+            status.textContent = btn.dataset.fail ?? '';
+          }
+          setTimeout(() => (status.textContent = ''), 3000);
+        });
+      </script>
     )}
   </Window>
 </Base>
