@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 
 // Trocar pelo domínio definitivo quando for comprado (ou definir SITE_URL no deploy).
-const SITE = process.env.SITE_URL ?? 'https://juanzin.dev';
+// `||` e não `??`: no GitHub Actions uma variável não definida chega como string vazia.
+const SITE = process.env.SITE_URL || 'https://juanzin.dev';
 
 export default defineConfig({
   site: SITE,
