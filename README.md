@@ -66,12 +66,19 @@ e uma vez por dia (para atualizar estrelas e datas dos projetos do GitHub). Conf
    3. `npm run spotify:secrets` envia os 3 segredos para o Worker.
    4. Opcional: a URL do perfil que o passo 2 mostra vai em `links.spotify` no [site.config.ts](src/site.config.ts).
 4. No GitHub, em **Settings → Secrets and variables → Actions**:
-   - Secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers" + permissão D1 Edit) e `CLOUDFLARE_ACCOUNT_ID`.
+   - Secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") e `CLOUDFLARE_ACCOUNT_ID`.
    - Variables: `SITE_URL` (quando tiver domínio), `PUBLIC_POSTHOG_KEY` e, se usar a região EU, `PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`.
 5. Comentários: ligue Discussions no repo, instale o app https://github.com/apps/giscus, pegue `repoId` e `categoryId`
    em https://giscus.app e preencha `GISCUS` em [src/site.config.ts](src/site.config.ts).
 
 Sem `PUBLIC_POSTHOG_KEY` o banner de cookies nem aparece. Sem os ids do giscus, a janela de comentários some.
+
+**Migrations do D1** não rodam no CI (o token só tem permissão de Workers). Ao criar uma nova em `migrations/`,
+aplique na mão, antes do push que depende dela:
+
+```sh
+npx wrangler d1 migrations apply juanzin --remote
+```
 
 ## Pendências
 
