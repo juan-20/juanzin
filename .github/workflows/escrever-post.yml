@@ -1,0 +1,88 @@
+# Você comenta `/pauta N [instruções]` numa Issue de pautas: o Claude escreve o post
+# em PT e EN, o build confere o frontmatter e um PR é aberto ("Closes #issue").
+name: escrever-post
+
+on:
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: post-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  escrever:
+    # Só comentários seus, em Issues (não PRs) com o label "pauta", começando com /pauta
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'pauta') &&
+      github.event.comment.user.login == 'juan-20' &&
+      startsWith(github.event.comment.body, '/pauta')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Avisar que começou e separar a entrada
+        run: |
+          gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null
+          mkdir -p .automacao
+          gh issue view "$ISSUE" --json body -q .body > .automacao/pautas.md
+          gh api "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}" -q .body > .automacao/pedido.md
+          echo "hoje=$(TZ=America/Sao_Paulo date +%F)" >> "$GITHUB_ENV"
+
+      - name: Claude escreve o post
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Write,Edit,WebSearch,WebFetch"
+            --max-turns 40
+          prompt: |
+            O autor do blog juanzin escolheu uma pauta. Escreva o post.
+
+            - .automacao/pautas.md: as 3 pautas da semana.
+            - .automacao/pedido.md: o comentário do autor. Diz qual pauta (`/pauta N`) e pode trazer
+              instruções; as instruções dele têm prioridade sobre a pauta.
+            - .github/prompts/regras-post.md: regras de arquivo, frontmatter e tradução. Siga à risca.
+            - Data de hoje (pubDate): ${{ env.hoje }}
+
+            Use WebSearch e WebFetch para checar os fatos e as fontes da pauta.
+
+            Crie:
+            1. o post em português em src/content/blog/pt/<slug>.md
+            2. a tradução em inglês em src/content/blog/en/<slug-em-ingles>.md
+            3. .automacao/pr.md, em português, com:
+               - uma linha resumindo o post;
+               - a seção "## Fontes" com os links que você usou;
+               - a seção "## Texto para o LinkedIn": um post de até ~1200 caracteres, que funcione
+                 sozinho, sem link (o link do blog vai no primeiro comentário) e com no máximo 3 hashtags.
+
+            Não crie nem altere nenhum outro arquivo.
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Conferir com o build
+        run: npm ci && npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Abrir o PR
+        run: bash .github/scripts/abrir-pr.sh
+
+      - name: Avisar na Issue se falhou
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "Não consegui abrir o PR. Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

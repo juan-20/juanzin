@@ -80,6 +80,31 @@ aplique na mão, antes do push que depende dela:
 npx wrangler d1 migrations apply juanzin --remote
 ```
 
+## Posts com o Claude (GitHub Actions)
+
+Três jeitos de um post nascer, todos terminando num PR para você revisar. O merge publica.
+
+| Fluxo | Como começa | Workflow |
+| --- | --- | --- |
+| Pautas da semana | Toda segunda 09:00 (BRT) abre uma Issue `[pauta]` com 3 opções | [pautas.yml](.github/workflows/pautas.yml) |
+| Escrever uma pauta | Você comenta `/pauta N [instruções]` na Issue de pautas | [escrever-post.yml](.github/workflows/escrever-post.yml) |
+| Texto seu em PT | **New issue → Post em português**, cola o texto; ele traduz para EN | [traduzir-post.yml](.github/workflows/traduzir-post.yml) |
+| Ajustes no PR | Comente `@claude <pedido>` no PR do post | [claude-pr.yml](.github/workflows/claude-pr.yml) |
+
+- Regras de arquivo, frontmatter e tradução: [.github/prompts/regras-post.md](.github/prompts/regras-post.md).
+- Backlog de ideias para as pautas: [content/ideias.md](content/ideias.md).
+- Só ações do usuário `juan-20` disparam os workflows. O PR só abre se o Claude tiver criado
+  exatamente 1 post em `pt/` e 1 em `en/`, nada fora disso, e o build passar.
+
+Configuração, uma vez só:
+
+1. Gere o token da sua assinatura com `claude setup-token` e cadastre sem colar em lugar nenhum:
+   `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo juan-20/juanzin`.
+2. Em **Settings → Actions → General → Workflow permissions**, marque
+   "Allow GitHub Actions to create and approve pull requests" (os workflows abrem o PR com o token do Actions).
+3. Só para o `@claude` nos PRs: instale o app https://github.com/apps/claude no repo.
+4. Os labels `pauta` e `post-pt` já existem no repo.
+
 ## Pendências
 
 Veja a seção 14 do [SPEC.md](SPEC.md). Tudo marcado com `PLACEHOLDER` ou `TODO` no conteúdo precisa ser trocado.

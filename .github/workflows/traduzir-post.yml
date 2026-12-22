@@ -1,0 +1,94 @@
+# Você abre uma Issue pelo formulário "Post em português" e cola o texto:
+# o Claude monta o post em PT (com o seu texto), traduz para EN e abre o PR.
+# Para tentar de novo numa Issue que já existe: Actions → traduzir-post → Run workflow.
+name: traduzir-post
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Número da Issue com o texto
+        required: true
+
+concurrency:
+  group: post-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  traduzir:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.issue.labels.*.name, 'post-pt') && github.event.issue.user.login == 'juan-20')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Ler a Issue
+        run: |
+          autor=$(gh issue view "$ISSUE" --json author -q .author.login)
+          if [ "$autor" != "juan-20" ]; then
+            echo "::error::A Issue #$ISSUE não foi aberta por juan-20."
+            exit 1
+          fi
+          mkdir -p .automacao
+          gh issue view "$ISSUE" --json body -q .body > .automacao/texto.md
+          test -s .automacao/texto.md || { echo "::error::A Issue #$ISSUE está vazia."; exit 1; }
+          gh issue comment "$ISSUE" --body "Recebi o texto. Montando o post e a tradução…" > /dev/null
+          echo "hoje=$(TZ=America/Sao_Paulo date +%F)" >> "$GITHUB_ENV"
+
+      - name: Claude monta o post e traduz
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Write,Edit"
+            --max-turns 25
+          prompt: |
+            O autor do blog juanzin mandou um texto em português para virar post.
+
+            - .automacao/texto.md: o corpo da Issue (formulário com título, texto, tags e formato).
+            - .github/prompts/regras-post.md: regras de arquivo, frontmatter e tradução. Siga à risca.
+            - Data de hoje (pubDate): ${{ env.hoje }}
+
+            1. Crie src/content/blog/pt/<slug>.md com o frontmatter e o texto do autor.
+               O texto é DELE: mantenha as palavras e a ordem. Você só pode corrigir erros evidentes
+               de digitação e de português e ajustar a formatação markdown (seções com ##, listas, código).
+               Não reescreva, não resuma e não acrescente nada.
+               Use o título, as tags e o formato do formulário quando vierem; se não vierem,
+               escolha um título curto fiel ao texto, 1 a 4 tags e formato blog-longo.
+               A description você escreve: 1 ou 2 frases fiéis ao texto.
+            2. Crie a tradução em inglês em src/content/blog/en/<slug-em-ingles>.md.
+            3. Crie .automacao/pr.md, em português, com uma linha resumindo o post e a seção
+               "## Correções no texto original" listando cada correção que fez (ou "Nenhuma").
+
+            Não crie nem altere nenhum outro arquivo.
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Conferir com o build
+        run: npm ci && npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Abrir o PR
+        run: bash .github/scripts/abrir-pr.sh
+
+      - name: Avisar na Issue se falhou
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "Não consegui abrir o PR. Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

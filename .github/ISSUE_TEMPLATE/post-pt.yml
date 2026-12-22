@@ -1,0 +1,30 @@
+name: Post em português
+description: Cole um texto em português. A automação monta o post, traduz para inglês e abre o PR.
+title: "[post] "
+labels: [post-pt]
+body:
+  - type: input
+    id: titulo
+    attributes:
+      label: Título
+      description: "Opcional. Sem título, o Claude cria um curto a partir do texto."
+  - type: textarea
+    id: texto
+    attributes:
+      label: Texto
+      description: "Pode usar markdown (## para seções, listas, blocos de código). O texto não é reescrito, só corrigido em erros evidentes."
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: "Opcional, separadas por vírgula. Exemplo: node, cloudflare"
+  - type: dropdown
+    id: formato
+    attributes:
+      label: Formato
+      options:
+        - blog-longo
+        - linkedin-longo
+      default: 0

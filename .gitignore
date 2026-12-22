@@ -9,3 +9,5 @@ dist/
 *.stackdump
 .dev.vars
 !.dev.vars.example
+# arquivos temporários dos workflows de posts
+.automacao/

@@ -199,16 +199,22 @@ você comenta "/pauta 2 [instruções opcionais]"
                                             • texto do LinkedIn (na descrição do PR)
                                           ─► abre PR "Closes #N"
 
+texto pronto: New issue → "Post em português" (label post-pt)
+              ─► Action "traduzir-post" ─► Claude monta:
+                                            • blog/pt/<slug>.md (texto do autor, só correções evidentes)
+                                            • blog/en/<slug>.md (tradução)
+                                          ─► abre PR "Closes #N"
+
 revisão: comentários "@claude ..." no PR ─► Claude ajusta no mesmo PR
 merge ─► Cloudflare publica ─► Issue fecha ─► você posta no LinkedIn
 ```
 
 ### Detalhes
 
-- Workflows: `.github/workflows/pautas.yml` (cron `0 12 * * 1`), `escrever-post.yml` (`issue_comment`), `claude-pr.yml` (menções em PR).
-- Motor: `anthropics/claude-code-action` autenticado com a sua assinatura (`CLAUDE_CODE_OAUTH_TOKEN`, gerado com `claude setup-token`). Sem chave de API paga à parte.
-- **Segurança**: só comentários do usuário `juan-20` disparam as Actions; ferramentas do Claude limitadas a ler o repo, escrever em `src/content/blog/` e abrir PR.
-- Voz e estilo: `.claude/voz.md` (tom do juanzin, o que evitar, exemplos). Prompts em `.claude/prompts/{pautas,post}.md`.
+- Workflows: `.github/workflows/pautas.yml` (cron `0 12 * * 1`), `escrever-post.yml` (`issue_comment` com `/pauta`), `traduzir-post.yml` (Issue com label `post-pt`, ou manual com o número da Issue), `claude-pr.yml` (menções em PR).
+- Motor: `anthropics/claude-code-action@v1` autenticado com a sua assinatura (`CLAUDE_CODE_OAUTH_TOKEN`, gerado com `claude setup-token`). Sem chave de API paga à parte.
+- **Segurança**: só ações do usuário `juan-20` disparam as Actions. O Claude não tem Bash nos fluxos de post: só lê o repo, escreve arquivos e (nas pautas e no /pauta) pesquisa na web. Quem abre o PR é o script `.github/scripts/abrir-pr.sh`, que recusa qualquer mudança fora de 1 post novo em `pt/` + 1 em `en/`, depois de o build validar o frontmatter.
+- Sem guia de voz por enquanto. As regras de arquivo, frontmatter e tradução ficam em `.github/prompts/regras-post.md`; os prompts de cada etapa ficam dentro dos próprios workflows.
 - `formato` decidido por pauta: `blog-longo` (artigo completo no blog, gancho curto no LinkedIn) ou `linkedin-longo` (post denso no LinkedIn, versão enxuta/arquivo no blog).
 - Dica para o LinkedIn: link do blog no primeiro comentário, não no corpo do post.
 

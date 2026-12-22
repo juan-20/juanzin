@@ -1,0 +1,84 @@
+# Toda segunda às 09:00 (BRT) o Claude sugere 3 pautas numa Issue.
+# Para escolher, comente `/pauta N` na Issue (veja escrever-post.yml).
+name: pautas
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: pautas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  pautas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Atividade no GitHub (7 dias)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .automacao
+          desde=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "users/juan-20/events/public?per_page=100" --jq "[.[]
+            | select(.created_at >= \"$desde\")
+            | {tipo: .type, repo: .repo.name, quando: .created_at, acao: .payload.action,
+               titulo: (.payload.pull_request.title // .payload.issue.title),
+               commits: [.payload.commits[]?.message]}]" > .automacao/atividade.json
+          echo "eventos: $(jq length .automacao/atividade.json)"
+
+      - name: Claude sugere as pautas
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Write,WebSearch,WebFetch"
+            --max-turns 30
+          prompt: |
+            Você sugere pautas para o juanzin, o blog pessoal de um engenheiro de software backend
+            (Node.js, TypeScript) que escreve sobre o que constrói, estuda ou acha legal.
+
+            Leia antes:
+            - .github/prompts/regras-post.md (como os posts são feitos)
+            - content/ideias.md (backlog de ideias do autor; tem prioridade)
+            - .automacao/atividade.json (o que o autor fez no GitHub nos últimos 7 dias)
+            - os posts já publicados em src/content/blog/pt/ (não repita assunto)
+            Use WebSearch para ver o que está sendo discutido na área nos últimos dias,
+            ligado aos assuntos acima.
+
+            Escreva em .automacao/pautas.md exatamente 3 pautas, em português, neste formato:
+
+            ## 1. <título provisório>
+            - **Ângulo:** <1 ou 2 frases: o que o post mostra ou defende>
+            - **Por que agora:** <ligação com ideias.md, com a atividade no GitHub ou com algo recente>
+            - **Fontes:** <links que você leu de verdade; "experiência do autor" se for o caso>
+            - **Formato sugerido:** blog-longo ou linkedin-longo
+
+            Se content/ideias.md tiver ideias, pelo menos uma pauta sai de lá.
+            Não escreva o post e não crie nenhum outro arquivo.
+
+      - name: Abrir a Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s .automacao/pautas.md || { echo "::error::O Claude não escreveu .automacao/pautas.md"; exit 1; }
+          {
+            cat .automacao/pautas.md
+            echo
+            echo '---'
+            echo 'Comente `/pauta N` para eu escrever o post (ex.: `/pauta 2`).'
+            echo 'Dá para mandar instruções junto: `/pauta 2 foca mais no custo`.'
+          } > .automacao/issue.md
+          gh issue create \
+            --title "[pauta] semana de $(TZ=America/Sao_Paulo date +%d/%m)" \
+            --label pauta \
+            --body-file .automacao/issue.md
