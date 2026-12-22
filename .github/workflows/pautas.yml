@@ -77,8 +77,13 @@ jobs:
             echo '---'
             echo 'Comente `/pauta N` para eu escrever o post (ex.: `/pauta 2`).'
             echo 'Dá para mandar instruções junto: `/pauta 2 foca mais no custo`.'
+            echo
+            echo '@juan-20'
           } > .automacao/issue.md
+          # Atribuir e mencionar conta como "participando": a notificação (e-mail) chega
+          # mesmo sem acompanhar o repo como Watching.
           gh issue create \
             --title "[pauta] semana de $(TZ=America/Sao_Paulo date +%d/%m)" \
             --label pauta \
+            --assignee juan-20 \
             --body-file .automacao/issue.md
